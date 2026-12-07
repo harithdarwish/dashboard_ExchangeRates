@@ -1,8 +1,13 @@
+from datetime import datetime
+from html import escape
+from pathlib import Path
 import pprint
+from zoneinfo import ZoneInfo
 import pandas as pd
 
 # --- STEP 2: CHECK DATA CONNECTION ---
 URL = "https://data.bnm.gov.my/dataset/exchangerates_daily_0900.parquet"
+START_DATE = "2026-01-01"
 
 
 def test_connection(url: str) -> pd.DataFrame | None:
@@ -13,6 +18,113 @@ def test_connection(url: str) -> pd.DataFrame | None:
     except Exception as e:
         print(f"Connection Failed: {e}")
         return None
+
+
+def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
+    generated_myt = datetime.now(ZoneInfo("Asia/Kuala_Lumpur")).strftime(
+        "%Y-%m-%d %H:%M:%S MYT"
+    )
+    headers_html = "".join(f"<th>{escape(str(col))}</th>" for col in df_2026.columns)
+
+    rows_list: list[str] = []
+    for _, row in df_2026.iterrows():
+        cells = []
+        for col in df_2026.columns:
+            val = row[col]
+            if pd.isna(val):
+                cell_str = "-"
+            elif col == "date":
+                cell_str = (
+                    f'{escape(str(val))} '
+                    f'<span class="badge-2026">2026+</span>'
+                )
+            elif isinstance(val, float):
+                cell_str = f"{val:.4f}"
+            else:
+                cell_str = escape(str(val))
+            cells.append(f"<td>{cell_str}</td>")
+        rows_list.append(f'<tr class="highlight-2026">{"".join(cells)}</tr>')
+
+    rows_html = "\n".join(rows_list)
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNM Exchange Rates ({escape(start_date)} Onward)</title>
+  <style>
+    body {{
+      font-family: Arial, sans-serif;
+      margin: 24px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }}
+    h1 {{
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }}
+    .meta {{
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }}
+    .table-wrap {{
+      overflow-x: auto;
+      border: 1px solid #334155;
+      border-radius: 6px;
+    }}
+    table.bnm-table {{
+      width: 100%;
+      border-collapse: collapse;
+      background: #1e293b;
+    }}
+    table.bnm-table th,
+    table.bnm-table td {{
+      padding: 10px 12px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+      white-space: nowrap;
+    }}
+    table.bnm-table th {{
+      background: #0f172a;
+      position: sticky;
+      top: 0;
+    }}
+    tr.highlight-2026 {{
+      background-color: #172554;
+    }}
+    tr.highlight-2026:hover {{
+      background-color: #1e3a8a;
+    }}
+    .badge-2026 {{
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      border-radius: 4px;
+      background: #0284c7;
+      color: #ffffff;
+    }}
+  </style>
+</head>
+<body>
+  <h1>BNM Exchange Rates (Middle Rate — {escape(start_date)} Onward)</h1>
+  <div class="meta">Rows shown: {len(df_2026)} | Updated: {escape(generated_myt)}</div>
+  <div class="table-wrap">
+    <table class="bnm-table">
+      <thead>
+        <tr>{headers_html}</tr>
+      </thead>
+      <tbody>
+        {rows_html}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
+"""
 
 
 # --- STEP 3: GET TO KNOW THE DATA (COLUMNS & LATEST ROW) ---
@@ -34,23 +146,40 @@ if temp_bnm_data is not None:
     working_df["date"] = pd.to_datetime(working_df["date"], errors="raise")
     working_df = working_df.sort_values(["date", "rate_type"]).reset_index(drop=True)
 
-    print(f"Date range: {working_df['date'].min().date()} to {working_df['date'].max().date()}")
+    print(
+        f"Date range: {working_df['date'].min().date()} to {working_df['date'].max().date()}"
+    )
     print("\n--- PREVIEW (TOP 2) ---")
     print(working_df.head(2))
     print("\n... middle rows hidden ...\n")
     print("--- PREVIEW (BOTTOM 2) ---")
     print(working_df.tail(2))
 
-    # --- STEP 5: BUILD A CLEAN TABLE (FILTER RATE TYPE & SELECT COLUMNS) ---
+    # --- STEP 5: BUILD A CLEAN TABLE (FILTER RATE TYPE, DATE >= 2026-01-01 & SELECT COLUMNS) ---
     target_cols = ["date", "rate_type", "USD", "SGD", "EUR", "GBP", "JPY"]
     available_cols = [c for c in target_cols if c in working_df.columns]
 
-    # Filter to 'middle' rate so each date has one row per currency for charting
-    table_df = working_df[working_df["rate_type"] == "middle"][available_cols].copy()
-    table_df["date"] = table_df["date"].dt.strftime("%Y-%m-%d")
+    # Filter to 'middle' rate and dates from 2026-01-01 onward
+    filtered_df = working_df[
+        (working_df["rate_type"] == "middle")
+        & (working_df["date"] >= pd.Timestamp(START_DATE))
+    ][available_cols].copy()
 
-    print("\n--- STEP 5: CLEAN TABLE PREVIEW (MIDDLE RATE, LAST 10 ROWS) ---")
-    print(f"Clean table shape: {table_df.shape[0]} rows x {table_df.shape[1]} columns")
-    print(table_df.tail(10).to_string(index=False))
+    filtered_df = filtered_df.sort_values("date", ascending=False).reset_index(drop=True)
+    filtered_df["date"] = filtered_df["date"].dt.strftime("%Y-%m-%d")
+
+    print(f"\n--- STEP 5: CLEAN TABLE PREVIEW (MIDDLE RATE, {START_DATE}+) ---")
+    print(
+        f"Filtered table shape: {filtered_df.shape[0]} rows x {filtered_df.shape[1]} columns"
+    )
+    print(filtered_df.head(10).to_string(index=False))
+
+    # --- STEP 6: EXPORT STANDALONE HTML TABLE ---
+    html_output = build_html_table(filtered_df, START_DATE)
+    Path("site").mkdir(exist_ok=True)
+    Path("site/index.html").write_text(html_output, encoding="utf-8")
+    Path("index.html").write_text(html_output, encoding="utf-8")
+    print("\n--- STEP 6: HTML EXPORT COMPLETE ---")
+    print("Wrote site/index.html and index.html")
 else:
     print("Error: Could not load BNM dataset.")
