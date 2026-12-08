@@ -34,10 +34,7 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
             if pd.isna(val):
                 cell_str = "-"
             elif col == "date":
-                cell_str = (
-                    f'{escape(str(val))} '
-                    f'<span class="badge-2026">2026+</span>'
-                )
+                cell_str = escape(str(val))
             elif isinstance(val, float):
                 cell_str = f"{val:.4f}"
             else:
@@ -97,16 +94,6 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
     tr.highlight-2026:hover {{
       background-color: #1e3a8a;
     }}
-    .badge-2026 {{
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 6px;
-      font-size: 0.72rem;
-      font-weight: bold;
-      border-radius: 4px;
-      background: #0284c7;
-      color: #ffffff;
-    }}
   </style>
 </head>
 <body>
@@ -156,7 +143,6 @@ if temp_bnm_data is not None:
     print(working_df.tail(2))
 
     # --- STEP 5: BUILD A CLEAN TABLE (FILTER RATE TYPE, DATE >= 2026-01-01 & SELECT COLUMNS) ---
-    #target_cols = ["date", "rate_type", "USD", "SGD", "EUR", "GBP", "JPY"]
     target_cols = ["date", "SAR", "JPY", "SGD", "IDR", "VND", "CHF", "USD"]
     available_cols = [c for c in target_cols if c in working_df.columns]
 
@@ -167,7 +153,6 @@ if temp_bnm_data is not None:
     ][available_cols].copy()
 
     filtered_df = filtered_df.sort_values("date", ascending=False).reset_index(drop=True)
-    #filtered_df["date"] = filtered_df["date"].dt.strftime("%Y-%m-%d")
     filtered_df["date"] = filtered_df["date"].dt.strftime("%m-%d")
 
     print(f"\n--- STEP 5: CLEAN TABLE PREVIEW (MIDDLE RATE, {START_DATE}+) ---")

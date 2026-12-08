@@ -3,6 +3,7 @@ name: BNM Exchange Rates Pipeline
 on:
   workflow_dispatch: {}
   schedule:
+    # Runs daily at 02:30 UTC (10:30 AM MYT)
     - cron: "30 2 * * *"
 
 permissions:
@@ -32,14 +33,17 @@ jobs:
       - name: Install dependencies
         run: pip install pandas pyarrow requests
 
+      # Runs your Python script (where row loop & # comments belong)
       - name: Run BNM pipeline script
         run: python3 dataExchageRates.py
 
+      # Packages site/ into the "github-pages" artifact required by deploy-pages
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: site/
 
+      # Deploys the uploaded artifact to GitHub Pages
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
