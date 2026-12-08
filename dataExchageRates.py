@@ -2,6 +2,7 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 import pprint
+import shutil
 from zoneinfo import ZoneInfo
 import pandas as pd
 
@@ -26,8 +27,19 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
     )
     headers_html = "".join(f"<th>{escape(str(col))}</th>" for col in df_2026.columns)
 
+    months_present: list[str] = []
     rows_list: list[str] = []
+
     for _, row in df_2026.iterrows():
+        date_str = (
+            str(row["date"])
+            if "date" in df_2026.columns and pd.notna(row["date"])
+            else ""
+        )
+        month_prefix = date_str[:2] if len(date_str) >= 2 else ""
+        if month_prefix and month_prefix not in months_present:
+            months_present.append(month_prefix)
+
         cells = []
         for col in df_2026.columns:
             val = row[col]
@@ -40,9 +52,20 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
             else:
                 cell_str = escape(str(val))
             cells.append(f"<td>{cell_str}</td>")
-        rows_list.append(f'<tr class="highlight-2026">{"".join(cells)}</tr>')
+        rows_list.append(
+            f'<tr class="highlight-2026" data-month="{escape(month_prefix)}">{"".join(cells)}</tr>'
+        )
 
     rows_html = "\n".join(rows_list)
+
+    month_buttons_html = [
+        '<button type="button" class="filter-btn active" data-month="ALL" onclick="filterByMonth(\'ALL\', this)">All Months</button>'
+    ]
+    for m in months_present:
+        month_buttons_html.append(
+            f'<button type="button" class="filter-btn" data-month="{escape(m)}" onclick="filterByMonth(\'{escape(m)}\', this)">Month {escape(m)}</button>'
+        )
+    buttons_bar_html = "\n    ".join(month_buttons_html)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -64,7 +87,31 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
     .meta {{
       color: #94a3b8;
       font-size: 0.9rem;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+    }}
+    .filter-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }}
+    .filter-btn {{
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }}
+    .filter-btn:hover {{
+      background: #334155;
+    }}
+    .filter-btn.active {{
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      font-weight: bold;
     }}
     .table-wrap {{
       overflow-x: auto;
@@ -96,11 +143,14 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
     }}
   </style>
 </head>
-<body>
+<body data-updated="{escape(generated_myt)}">
   <h1>BNM Exchange Rates (Middle Rate — {escape(start_date)} Onward)</h1>
-  <div class="meta">Rows shown: {len(df_2026)} | Updated: {escape(generated_myt)}</div>
+  <div class="meta" id="metaInfo">Rows shown: {len(df_2026)} | Updated: {escape(generated_myt)}</div>
+  <div class="filter-bar">
+    {buttons_bar_html}
+  </div>
   <div class="table-wrap">
-    <table class="bnm-table">
+    <table class="bnm-table" id="bnmTable">
       <thead>
         <tr>{headers_html}</tr>
       </thead>
@@ -109,6 +159,7 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
       </tbody>
     </table>
   </div>
+  <script src="filter.js"></script>
 </body>
 </html>
 """
@@ -166,7 +217,12 @@ if temp_bnm_data is not None:
     Path("site").mkdir(exist_ok=True)
     Path("site/index.html").write_text(html_output, encoding="utf-8")
     Path("index.html").write_text(html_output, encoding="utf-8")
+
+    js_src = Path("filter.js")
+    if js_src.exists():
+        shutil.copy2(js_src, Path("site/filter.js"))
+
     print("\n--- STEP 6: HTML EXPORT COMPLETE ---")
-    print("Wrote site/index.html and index.html")
+    print("Wrote site/index.html, index.html, and site/filter.js")
 else:
     print("Error: Could not load BNM dataset.")
