@@ -1,10 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
   const updatedText = document.body.dataset.updated || "";
-  const buttons = document.querySelectorAll(".filter-btn");
+  const monthSelect = document.getElementById("dateMonthFilter");
   const rows = document.querySelectorAll("#bnmTable tbody tr");
   const metaEl = document.getElementById("metaInfo");
 
-  window.filterByMonth = function (selectedMonth, clickedBtn) {
+  function applyMonthFilter(selectedMonth) {
     let visibleCount = 0;
 
     rows.forEach((row) => {
@@ -16,13 +16,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    buttons.forEach((btn) => btn.classList.remove("active"));
-    if (clickedBtn) {
-      clickedBtn.classList.add("active");
-    }
-
     if (metaEl) {
       metaEl.textContent = `Rows shown: ${visibleCount} | Updated: ${updatedText}`;
     }
-  };
+  }
+
+  if (monthSelect) {
+    monthSelect.addEventListener("change", (event) => {
+      applyMonthFilter(event.target.value);
+    });
+  }
 });
