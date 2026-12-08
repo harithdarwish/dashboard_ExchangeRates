@@ -25,6 +25,7 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
     generated_myt = datetime.now(ZoneInfo("Asia/Kuala_Lumpur")).strftime(
         "%Y-%m-%d %H:%M:%S MYT"
     )
+    headers_html = "".join(f"<th>{escape(str(col))}</th>" for col in df_2026.columns)
 
     months_present: list[str] = []
     rows_list: list[str] = []
@@ -57,30 +58,14 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
 
     rows_html = "\n".join(rows_list)
 
-    month_options_html = ['<option value="ALL">All</option>']
+    month_buttons_html = [
+        '<button type="button" class="filter-btn active" data-month="ALL" onclick="filterByMonth(\'ALL\', this)">All Months</button>'
+    ]
     for m in months_present:
-        month_options_html.append(
-            f'<option value="{escape(m)}">M{escape(m)}</option>'
+        month_buttons_html.append(
+            f'<button type="button" class="filter-btn" data-month="{escape(m)}" onclick="filterByMonth(\'{escape(m)}\', this)">Month {escape(m)}</button>'
         )
-    options_bar_html = "\n          ".join(month_options_html)
-
-    headers_html_list: list[str] = []
-    for col in df_2026.columns:
-        col_str = escape(str(col))
-        if col == "date":
-            headers_html_list.append(
-                f"""<th>
-          <div class="date-header">
-            <span>{col_str}</span>
-            <select id="dateMonthFilter" class="date-select" aria-label="Filter table by month">
-              {options_bar_html}
-            </select>
-          </div>
-        </th>"""
-            )
-        else:
-            headers_html_list.append(f"<th>{col_str}</th>")
-    headers_html = "\n        ".join(headers_html_list)
+    buttons_bar_html = "\n    ".join(month_buttons_html)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -102,11 +87,34 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
     .meta {{
       color: #94a3b8;
       font-size: 0.9rem;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+    }}
+    .filter-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }}
+    .filter-btn {{
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }}
+    .filter-btn:hover {{
+      background: #334155;
+    }}
+    .filter-btn.active {{
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      font-weight: bold;
     }}
     .table-wrap {{
       overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
       border: 1px solid #334155;
       border-radius: 6px;
     }}
@@ -126,28 +134,6 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
       background: #0f172a;
       position: sticky;
       top: 0;
-      z-index: 2;
-    }}
-    .date-header {{
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: nowrap;
-    }}
-    .date-select {{
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      border-radius: 5px;
-      padding: 4px 8px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      max-width: 100%;
-    }}
-    .date-select:hover,
-    .date-select:focus {{
-      outline: none;
-      border-color: #38bdf8;
     }}
     tr.highlight-2026 {{
       background-color: #172554;
@@ -155,34 +141,18 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
     tr.highlight-2026:hover {{
       background-color: #1e3a8a;
     }}
-    @media (max-width: 600px) {{
-      body {{
-        margin: 12px;
-      }}
-      h1 {{
-        font-size: 1.15rem;
-      }}
-      table.bnm-table th,
-      table.bnm-table td {{
-        padding: 8px 10px;
-        font-size: 0.9rem;
-      }}
-      .date-select {{
-        padding: 3px 6px;
-        font-size: 0.78rem;
-      }}
-    }}
   </style>
 </head>
 <body data-updated="{escape(generated_myt)}">
   <h1>BNM Exchange Rates (Middle Rate — {escape(start_date)} Onward)</h1>
   <div class="meta" id="metaInfo">Rows shown: {len(df_2026)} | Updated: {escape(generated_myt)}</div>
+  <div class="filter-bar">
+    {buttons_bar_html}
+  </div>
   <div class="table-wrap">
     <table class="bnm-table" id="bnmTable">
       <thead>
-        <tr>
-          {headers_html}
-        </tr>
+        <tr>{headers_html}</tr>
       </thead>
       <tbody>
         {rows_html}
