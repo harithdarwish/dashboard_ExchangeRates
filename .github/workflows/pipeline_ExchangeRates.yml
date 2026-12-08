@@ -1,9 +1,15 @@
 name: BNM Exchange Rates Pipeline
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      comment:
+        description: "Optional run comment"
+        required: false
+        default: ""
+        type: string
   schedule:
-    - cron: "0 2 * * *"
+- cron: "0 2 * * *"
 
 permissions:
   contents: read
@@ -21,28 +27,32 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout repository
+- name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+- name: Log run comment
+        if: github.event_name == 'workflow_dispatch' && inputs.comment != ''
+        run: echo "Comment: ${{ inputs.comment }}"
+
+- name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
+- name: Install dependencies
         run: pip install pandas pyarrow requests
 
       # Runs your Python script (where row loop & # comments belong)
-      - name: Run BNM pipeline script
+- name: Run BNM pipeline script
         run: python3 dataExchageRates.py
 
       # Packages site/ into the "github-pages" artifact required by deploy-pages
-      - name: Upload Pages artifact
+- name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: site/
 
       # Deploys the uploaded artifact to GitHub Pages
-      - name: Deploy to GitHub Pages
+- name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
