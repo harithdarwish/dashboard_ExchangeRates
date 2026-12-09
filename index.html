@@ -18,34 +18,11 @@
     .meta {
       color: #94a3b8;
       font-size: 0.9rem;
-      margin-bottom: 12px;
-    }
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .filter-btn {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 6px 12px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .filter-btn:hover {
-      background: #334155;
-    }
-    .filter-btn.active {
-      background: #0284c7;
-      border-color: #0284c7;
-      color: #ffffff;
-      font-weight: bold;
+      margin-bottom: 16px;
     }
     .table-wrap {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid #334155;
       border-radius: 6px;
     }
@@ -65,6 +42,28 @@
       background: #0f172a;
       position: sticky;
       top: 0;
+      z-index: 2;
+    }
+    .date-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .date-select {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    .date-select:hover,
+    .date-select:focus {
+      outline: none;
+      border-color: #38bdf8;
     }
     tr.highlight-2026 {
       background-color: #172554;
@@ -72,30 +71,60 @@
     tr.highlight-2026:hover {
       background-color: #1e3a8a;
     }
+    @media (max-width: 600px) {
+      body {
+        margin: 12px;
+      }
+      h1 {
+        font-size: 1.15rem;
+      }
+      table.bnm-table th,
+      table.bnm-table td {
+        padding: 8px 10px;
+        font-size: 0.9rem;
+      }
+      .date-select {
+        padding: 3px 6px;
+        font-size: 0.78rem;
+      }
+    }
   </style>
 </head>
-<body data-updated="2026-12-09 22:47:48 MYT">
+<body data-updated="2026-12-09 23:05:21 MYT">
   <h1>BNM Exchange Rates (Middle Rate — 2026-01-01 Onward)</h1>
-  <div class="meta" id="metaInfo">Rows shown: 230 | Updated: 2026-12-09 22:47:48 MYT</div>
-  <div class="filter-bar">
-    <button type="button" class="filter-btn active" data-month="ALL" onclick="filterByMonth('ALL', this)">All Months</button>
-    <button type="button" class="filter-btn" data-month="12" onclick="filterByMonth('12', this)">Month 12</button>
-    <button type="button" class="filter-btn" data-month="11" onclick="filterByMonth('11', this)">Month 11</button>
-    <button type="button" class="filter-btn" data-month="10" onclick="filterByMonth('10', this)">Month 10</button>
-    <button type="button" class="filter-btn" data-month="09" onclick="filterByMonth('09', this)">Month 09</button>
-    <button type="button" class="filter-btn" data-month="08" onclick="filterByMonth('08', this)">Month 08</button>
-    <button type="button" class="filter-btn" data-month="07" onclick="filterByMonth('07', this)">Month 07</button>
-    <button type="button" class="filter-btn" data-month="06" onclick="filterByMonth('06', this)">Month 06</button>
-    <button type="button" class="filter-btn" data-month="05" onclick="filterByMonth('05', this)">Month 05</button>
-    <button type="button" class="filter-btn" data-month="04" onclick="filterByMonth('04', this)">Month 04</button>
-    <button type="button" class="filter-btn" data-month="03" onclick="filterByMonth('03', this)">Month 03</button>
-    <button type="button" class="filter-btn" data-month="02" onclick="filterByMonth('02', this)">Month 02</button>
-    <button type="button" class="filter-btn" data-month="01" onclick="filterByMonth('01', this)">Month 01</button>
-  </div>
+  <div class="meta" id="metaInfo">Rows shown: 230 | Updated: 2026-12-09 23:05:21 MYT</div>
   <div class="table-wrap">
     <table class="bnm-table" id="bnmTable">
       <thead>
-        <tr><th>date</th><th>SAR</th><th>JPY</th><th>SGD</th><th>IDR</th><th>VND</th><th>CHF</th><th>USD</th></tr>
+        <tr>
+        <th>
+          <div class="date-header">
+            <span>date</span>
+            <select id="dateMonthFilter" class="date-select" aria-label="Filter by month">
+              <option value="ALL">All months</option>
+              <option value="12">Dec 2026</option>
+              <option value="11">Nov 2026</option>
+              <option value="10">Oct 2026</option>
+              <option value="09">Sep 2026</option>
+              <option value="08">Aug 2026</option>
+              <option value="07">Jul 2026</option>
+              <option value="06">Jun 2026</option>
+              <option value="05">May 2026</option>
+              <option value="04">Apr 2026</option>
+              <option value="03">Mar 2026</option>
+              <option value="02">Feb 2026</option>
+              <option value="01">Jan 2026</option>
+            </select>
+          </div>
+        </th>
+        <th>SAR</th>
+        <th>JPY</th>
+        <th>SGD</th>
+        <th>IDR</th>
+        <th>VND</th>
+        <th>CHF</th>
+        <th>USD</th>
+        </tr>
       </thead>
       <tbody>
         <tr class="highlight-2026" data-month="12"><td>12-09</td><td>1.1028</td><td>0.0257</td><td>3.2011</td><td>0.0002</td><td>0.0002</td><td>4.8365</td><td>4.1405</td></tr>

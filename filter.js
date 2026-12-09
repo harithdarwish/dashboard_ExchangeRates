@@ -1,22 +1,25 @@
-function filterByMonth(month, btn) {
+document.addEventListener("DOMContentLoaded", () => {
+  const monthSelect = document.getElementById("dateMonthFilter");
   const rows = document.querySelectorAll("#bnmTable tbody tr");
   const metaEl = document.getElementById("metaInfo");
   const updatedText = document.body.dataset.updated || "";
-  let visibleCount = 0;
 
-  rows.forEach((row) => {
-    const rowMonth = row.getAttribute("data-month") || "";
-    const show = month === "ALL" || rowMonth === month;
-    row.style.display = show ? "" : "none";
-    if (show) visibleCount += 1;
-  });
-
-  document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-
-  if (metaEl) {
-    metaEl.textContent = `Rows shown: ${visibleCount} | Updated: ${updatedText}`;
+  function applyMonthFilter(selectedMonth) {
+    let visibleCount = 0;
+    rows.forEach((row) => {
+      const rowMonth = row.getAttribute("data-month") || "";
+      const show = selectedMonth === "ALL" || rowMonth === selectedMonth;
+      row.style.display = show ? "" : "none";
+      if (show) visibleCount += 1;
+    });
+    if (metaEl) {
+      metaEl.textContent = `Rows shown: ${visibleCount} | Updated: ${updatedText}`;
+    }
   }
-}
 
-window.filterByMonth = filterByMonth;
+  if (monthSelect) {
+    monthSelect.addEventListener("change", (event) => {
+      applyMonthFilter(event.target.value);
+    });
+  }
+});
