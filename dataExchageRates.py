@@ -244,6 +244,7 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
 
     raw_series = {}
     indexed_series = {}
+    summaries = {}
     for col in currency_cols:
         vals = [None if pd.isna(v) else round(float(v), 4) for v in chrono_df[col]]
         raw_series[col] = vals
@@ -254,6 +255,43 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
             ]
         else:
             indexed_series[col] = vals
+
+        valid_vals = [v for v in vals if v is not None]
+        if valid_vals:
+            start_v = valid_vals[0]
+            latest_v = valid_vals[-1]
+            pct = ((latest_v / start_v) - 1) * 100 if start_v else 0.0
+            summaries[col] = {
+                "start": start_v,
+                "latest": latest_v,
+                "pct": round(pct, 2),
+                "min": min(valid_vals),
+                "max": max(valid_vals),
+            }
+        else:
+            summaries[col] = {"start": None, "latest": None, "pct": 0.0, "min": None, "max": None}
+
+    grid_cards_html = []
+    for col in currency_cols:
+        s = summaries[col]
+        pct = s["pct"]
+        pct_sign = "+" if pct >= 0 else ""
+        pct_class = "up" if pct >= 0 else "down"
+        start_s = f"{s['start']:.4f}" if s["start"] is not None else "-"
+        latest_s = f"{s['latest']:.4f}" if s["latest"] is not None else "-"
+        min_s = f"{s['min']:.4f}" if s["min"] is not None else "-"
+        max_s = f"{s['max']:.4f}" if s["max"] is not None else "-"
+        grid_cards_html.append(
+            f"""<div class="mini-card">
+      <div class="mini-head">
+        <h3>{escape(col)}</h3>
+        <span class="pct {pct_class}">{pct_sign}{pct:.2f}%</span>
+      </div>
+      <div class="mini-meta">Start {start_s} | Latest {latest_s} | 2026 Min {min_s} / Max {max_s}</div>
+      <div class="mini-box"><canvas id="chart-{escape(col)}"></canvas></div>
+    </div>"""
+        )
+    grid_html = "\n    ".join(grid_cards_html)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -324,10 +362,56 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
       border: 1px solid #334155;
       border-radius: 8px;
       padding: 16px;
+      margin-bottom: 18px;
     }}
     .chart-box {{
       position: relative;
       height: 440px;
+      width: 100%;
+    }}
+    .section-title {{
+      font-size: 1.05rem;
+      margin: 6px 0 12px;
+      color: #cbd5e1;
+    }}
+    .grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }}
+    .mini-card {{
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+    }}
+    .mini-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }}
+    .mini-head h3 {{
+      margin: 0;
+      font-size: 1rem;
+      color: #e2e8f0;
+    }}
+    .pct {{
+      font-size: 0.85rem;
+      font-weight: bold;
+    }}
+    .pct.up {{ color: #4ade80; }}
+    .pct.down {{ color: #f87171; }}
+    .mini-meta {{
+      color: #94a3b8;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }}
+    .mini-box {{
+      position: relative;
+      height: 220px;
       width: 100%;
     }}
     @media (max-width: 600px) {{
@@ -339,6 +423,9 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
       }}
       .chart-box {{
         height: 320px;
+      }}
+      .mini-box {{
+        height: 200px;
       }}
     }}
   </style>
@@ -358,6 +445,10 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
     <div class="chart-box">
       <canvas id="ratesChart"></canvas>
     </div>
+  </div>
+  <h2 class="section-title">1 Graph Per Currency (2026)</h2>
+  <div class="grid">
+    {grid_html}
   </div>
   <script>
     const labels = {json.dumps(labels)};
@@ -410,9 +501,58 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
       }}
     }});
 
+    const miniCharts = {{}};
+    currencyCols.forEach((col, idx) => {{
+      const c = document.getElementById("chart-" + col);
+      if (!c) return;
+      const color = palette[idx % palette.length];
+      miniCharts[col] = new Chart(c.getContext("2d"), {{
+        type: "line",
+        data: {{
+          labels,
+          datasets: [{{
+            label: col,
+            data: indexedSeries[col],
+            borderColor: color,
+            backgroundColor: color,
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.2,
+            fill: false
+          }}]
+        }},
+        options: {{
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {{ mode: "index", intersect: false }},
+          plugins: {{
+            legend: {{ display: false }}
+          }},
+          scales: {{
+            x: {{
+              ticks: {{ color: "#94a3b8", maxTicksLimit: 6, maxRotation: 0 }},
+              grid: {{ color: "#334155" }}
+            }},
+            y: {{
+              ticks: {{ color: "#94a3b8", maxTicksLimit: 5 }},
+              grid: {{ color: "#334155" }}
+            }}
+          }}
+        }}
+      }});
+    }});
+
     function setMode(mode) {{
       chart.data.datasets = buildDatasets(mode);
       chart.update();
+      const source = mode === "raw" ? rawSeries : indexedSeries;
+      currencyCols.forEach((col) => {{
+        const mc = miniCharts[col];
+        if (!mc) return;
+        mc.data.datasets[0].data = source[col];
+        mc.update();
+      }});
       document.getElementById("btnIndexed").classList.toggle("active", mode === "indexed");
       document.getElementById("btnRaw").classList.toggle("active", mode === "raw");
     }}

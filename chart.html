@@ -67,10 +67,56 @@
       border: 1px solid #334155;
       border-radius: 8px;
       padding: 16px;
+      margin-bottom: 18px;
     }
     .chart-box {
       position: relative;
       height: 440px;
+      width: 100%;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      margin: 6px 0 12px;
+      color: #cbd5e1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .mini-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .mini-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #e2e8f0;
+    }
+    .pct {
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .pct.up { color: #4ade80; }
+    .pct.down { color: #f87171; }
+    .mini-meta {
+      color: #94a3b8;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .mini-box {
+      position: relative;
+      height: 220px;
       width: 100%;
     }
     @media (max-width: 600px) {
@@ -83,6 +129,9 @@
       .chart-box {
         height: 320px;
       }
+      .mini-box {
+        height: 200px;
+      }
     }
   </style>
 </head>
@@ -92,7 +141,7 @@
     <a href="chart.html" class="active">Line Chart</a>
   </div>
   <h1>BNM Exchange Rates — Time Series (2026-01-01 Onward)</h1>
-  <div class="meta">Points: 230 | Updated: 2026-12-10 00:21:57 MYT (Click legend items to hide/show currencies)</div>
+  <div class="meta">Points: 230 | Updated: 2026-12-10 00:33:21 MYT (Click legend items to hide/show currencies)</div>
   <div class="controls">
     <button type="button" class="mode-btn active" id="btnIndexed" onclick="setMode('indexed')">Normalized Trend (Base = 100)</button>
     <button type="button" class="mode-btn" id="btnRaw" onclick="setMode('raw')">Actual MYR Rate</button>
@@ -100,6 +149,73 @@
   <div class="chart-card">
     <div class="chart-box">
       <canvas id="ratesChart"></canvas>
+    </div>
+  </div>
+  <h2 class="section-title">1 Graph Per Currency (2026)</h2>
+  <div class="grid">
+    <div class="mini-card">
+      <div class="mini-head">
+        <h3>SGD</h3>
+        <span class="pct up">+1.33%</span>
+      </div>
+      <div class="mini-meta">Start 3.1591 | Latest 3.2011 | 2026 Min 3.0628 / Max 3.2313</div>
+      <div class="mini-box"><canvas id="chart-SGD"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-head">
+        <h3>THB</h3>
+        <span class="pct down">-4.68%</span>
+      </div>
+      <div class="mini-meta">Start 0.1283 | Latest 0.1223 | 2026 Min 0.1198 / Max 0.1310</div>
+      <div class="mini-box"><canvas id="chart-THB"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-head">
+        <h3>IDR</h3>
+        <span class="pct up">+0.00%</span>
+      </div>
+      <div class="mini-meta">Start 0.0002 | Latest 0.0002 | 2026 Min 0.0002 / Max 0.0002</div>
+      <div class="mini-box"><canvas id="chart-IDR"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-head">
+        <h3>VND</h3>
+        <span class="pct up">+0.00%</span>
+      </div>
+      <div class="mini-meta">Start 0.0002 | Latest 0.0002 | 2026 Min 0.0001 / Max 0.0002</div>
+      <div class="mini-box"><canvas id="chart-VND"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-head">
+        <h3>JPY</h3>
+        <span class="pct down">-0.77%</span>
+      </div>
+      <div class="mini-meta">Start 0.0259 | Latest 0.0257 | 2026 Min 0.0246 / Max 0.0265</div>
+      <div class="mini-box"><canvas id="chart-JPY"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-head">
+        <h3>KRW</h3>
+        <span class="pct up">+10.71%</span>
+      </div>
+      <div class="mini-meta">Start 0.0028 | Latest 0.0031 | 2026 Min 0.0026 / Max 0.0032</div>
+      <div class="mini-box"><canvas id="chart-KRW"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-head">
+        <h3>CNY</h3>
+        <span class="pct up">+6.91%</span>
+      </div>
+      <div class="mini-meta">Start 0.5802 | Latest 0.6203 | 2026 Min 0.5625 / Max 0.6276</div>
+      <div class="mini-box"><canvas id="chart-CNY"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-head">
+        <h3>SAR</h3>
+        <span class="pct up">+1.91%</span>
+      </div>
+      <div class="mini-meta">Start 1.0821 | Latest 1.1028 | 2026 Min 1.0353 / Max 1.1154</div>
+      <div class="mini-box"><canvas id="chart-SAR"></canvas></div>
     </div>
   </div>
   <script>
@@ -153,9 +269,58 @@
       }
     });
 
+    const miniCharts = {};
+    currencyCols.forEach((col, idx) => {
+      const c = document.getElementById("chart-" + col);
+      if (!c) return;
+      const color = palette[idx % palette.length];
+      miniCharts[col] = new Chart(c.getContext("2d"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: col,
+            data: indexedSeries[col],
+            borderColor: color,
+            backgroundColor: color,
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.2,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#94a3b8", maxTicksLimit: 6, maxRotation: 0 },
+              grid: { color: "#334155" }
+            },
+            y: {
+              ticks: { color: "#94a3b8", maxTicksLimit: 5 },
+              grid: { color: "#334155" }
+            }
+          }
+        }
+      });
+    });
+
     function setMode(mode) {
       chart.data.datasets = buildDatasets(mode);
       chart.update();
+      const source = mode === "raw" ? rawSeries : indexedSeries;
+      currencyCols.forEach((col) => {
+        const mc = miniCharts[col];
+        if (!mc) return;
+        mc.data.datasets[0].data = source[col];
+        mc.update();
+      });
       document.getElementById("btnIndexed").classList.toggle("active", mode === "indexed");
       document.getElementById("btnRaw").classList.toggle("active", mode === "raw");
     }
