@@ -133,7 +133,7 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     # --- conclusion / travel takeaway (dynamic, from live calculated values) ---
     ranked = [(c, summaries[c]["pct"]) for c in currency_cols if summaries.get(c, {}).get("start") is not None]
     ranked_up = sorted([x for x in ranked if x[1] > 0], key=lambda x: x[1], reverse=True)
-    ranked_down = sorted([x for x in ranked if x[1] < 0], key=lambda x: x[1])
+    ranked_down = sorted([x for x in ranked if x[1] < 0], key=lambda x: x[1])  # most negative first
     ranked_flat = [x for x in ranked if x[1] == 0]
 
     def fmt_list(items):
@@ -155,37 +155,45 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
         parts.append(f"Largest move so far: {top[0]} ({'+' if top[1] >= 0 else ''}{top[1]:.2f}%, {direction}).")
     conclusion_text = " ".join(parts)
 
-    takeaway_parts = []
-    if not ranked:
-        takeaway_text = "2026 Travel Takeaway: Not enough 2026 data yet to compare currencies."
+    country_names = {
+        "THB": "Thailand",
+        "JPY": "Japan",
+        "SGD": "Singapore",
+        "IDR": "Indonesia",
+        "VND": "Vietnam",
+        "KRW": "South Korea",
+        "CNY": "China",
+        "SAR": "Saudi Arabia",
+    }
+
+    def natural_list(names: list[str]) -> str:
+        if not names:
+            return ""
+        if len(names) == 1:
+            return names[0]
+        if len(names) == 2:
+            return f"{names[0]} and {names[1]}"
+        return ", ".join(names[:-1]) + f", and {names[-1]}"
+
+    negatives = [(c, p) for c, p in ranked if p < 0]  # already sorted most negative first
+    if not negatives:
+        takeaway_text = (
+            "2026 Travel Takeaway: No tracked Asian currency is down versus its first available 2026 rate yet, "
+            "so there’s no clear MYR-stretching discount based on year-to-date moves right now."
+        )
     else:
-        best_discount = min(ranked, key=lambda x: x[1])  # most negative / smallest
-        biggest_increase = max(ranked, key=lambda x: x[1])
-        if best_discount[1] < 0:
-            takeaway_parts.append(f"Biggest discount: {best_discount[0]} ({best_discount[1]:.2f}% vs. start, cheaper in MYR).")
-        elif best_discount[1] == 0:
-            takeaway_parts.append(f"No currency is down so far; {best_discount[0]} is flat (0.00%).")
+        dest_names = [country_names.get(c, c) for c, _ in negatives]
+        places = natural_list(dest_names)
+        if len(dest_names) == 1:
+            takeaway_text = (
+                f"Check flights and hotels for {places} first—your Ringgit stretches further there in 2026, "
+                f"so it's a great place to price out before locking in a trip."
+            )
         else:
-            takeaway_parts.append(f"No currency is down so far; smallest increase is {best_discount[0]} (+{best_discount[1]:.2f}%).")
-
-        other_cheaper = [x for x in ranked_down if x[0] != best_discount[0]]
-        flat_ones = [x for x in ranked_flat if x[0] != best_discount[0]]
-        if other_cheaper or flat_ones:
-            extras = []
-            if other_cheaper:
-                extras.append("other cheaper/softer: " + fmt_list(other_cheaper))
-            if flat_ones:
-                extras.append("flat: " + ", ".join(c for c, _ in flat_ones))
-            takeaway_parts.append("Also " + "; ".join(extras) + ".")
-
-        if biggest_increase[1] > 0:
-            top_ups = [x for x in ranked_up[:3]]
-            takeaway_parts.append(f"Costlier in MYR (largest increases): {fmt_list(top_ups)}.")
-        elif biggest_increase[1] == 0:
-            takeaway_parts.append("No currencies are up; all tracked currencies are flat vs. start.")
-        else:
-            takeaway_parts.append(f"All tracked currencies are down vs. start; smallest drop is {biggest_increase[0]} ({biggest_increase[1]:.2f}%).")
-        takeaway_text = "2026 Travel Takeaway: " + " ".join(takeaway_parts)
+            takeaway_text = (
+                f"Check flights and hotels for {places} first—your Ringgit stretches further there in 2026, "
+                f"so they're great places to price out before locking in a trip."
+            )
 
     # --- per-currency chart cards ---
     grid_cards_html = []
