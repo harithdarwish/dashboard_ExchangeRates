@@ -22,24 +22,19 @@ def test_connection(url: str) -> pd.DataFrame | None:
         return None
 
 
-def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
+def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: str = "summary") -> str:
     generated_myt = datetime.now(ZoneInfo("Asia/Kuala_Lumpur")).strftime(
         "%Y-%m-%d %H:%M:%S MYT"
     )
 
+    # --- table data (desc, as provided) ---
     months_present: list[str] = []
     rows_list: list[str] = []
-
     for _, row in df_2026.iterrows():
-        date_str = (
-            str(row["date"])
-            if "date" in df_2026.columns and pd.notna(row["date"])
-            else ""
-        )
+        date_str = str(row["date"]) if "date" in df_2026.columns and pd.notna(row["date"]) else ""
         month_prefix = date_str[:2] if len(date_str) >= 2 else ""
         if month_prefix and month_prefix not in months_present:
             months_present.append(month_prefix)
-
         cells = []
         for col in df_2026.columns:
             val = row[col]
@@ -55,16 +50,13 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
         rows_list.append(
             f'<tr class="highlight-2026" data-month="{escape(month_prefix)}">{"".join(cells)}</tr>'
         )
-
     rows_html = "\n".join(rows_list)
 
     start_year = start_date[:4]
     month_options_html = ['<option value="ALL">All months</option>']
     for m in months_present:
         label = f"{datetime.strptime(m, '%m').strftime('%b')} {start_year}"
-        month_options_html.append(
-            f'<option value="{escape(m)}">{escape(label)}</option>'
-        )
+        month_options_html.append(f'<option value="{escape(m)}">{escape(label)}</option>')
     options_html = "\n              ".join(month_options_html)
 
     headers_html_list: list[str] = []
@@ -85,161 +77,14 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
             headers_html_list.append(f"<th>{col_str}</th>")
     headers_html = "\n        ".join(headers_html_list)
 
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BNM Exchange Rates ({escape(start_date)} Onward)</title>
-  <style>
-    body {{
-      font-family: Arial, sans-serif;
-      margin: 24px;
-      background: #0f172a;
-      color: #e2e8f0;
-    }}
-    .nav {{
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }}
-    .nav a {{
-      background: #1e293b;
-      color: #e2e8f0;
-      text-decoration: none;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-    }}
-    .nav a.active {{
-      background: #0284c7;
-      border-color: #0284c7;
-      color: #ffffff;
-      font-weight: bold;
-    }}
-    h1 {{
-      font-size: 1.4rem;
-      margin-bottom: 6px;
-    }}
-    .meta {{
-      color: #94a3b8;
-      font-size: 0.9rem;
-      margin-bottom: 16px;
-    }}
-    .table-wrap {{
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid #334155;
-      border-radius: 6px;
-    }}
-    table.bnm-table {{
-      width: 100%;
-      border-collapse: collapse;
-      background: #1e293b;
-    }}
-    table.bnm-table th,
-    table.bnm-table td {{
-      padding: 10px 12px;
-      border-bottom: 1px solid #334155;
-      text-align: left;
-      white-space: nowrap;
-    }}
-    table.bnm-table th {{
-      background: #0f172a;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }}
-    .date-header {{
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: nowrap;
-    }}
-    .date-select {{
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      border-radius: 5px;
-      padding: 4px 8px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      max-width: 100%;
-    }}
-    .date-select:hover,
-    .date-select:focus {{
-      outline: none;
-      border-color: #38bdf8;
-    }}
-    tr.highlight-2026 {{
-      background-color: #172554;
-    }}
-    tr.highlight-2026:hover {{
-      background-color: #1e3a8a;
-    }}
-    @media (max-width: 600px) {{
-      body {{
-        margin: 12px;
-      }}
-      h1 {{
-        font-size: 1.15rem;
-      }}
-      table.bnm-table th,
-      table.bnm-table td {{
-        padding: 8px 10px;
-        font-size: 0.9rem;
-      }}
-      .date-select {{
-        padding: 3px 6px;
-        font-size: 0.78rem;
-      }}
-    }}
-  </style>
-</head>
-<body data-updated="{escape(generated_myt)}">
-  <div class="nav">
-    <a href="index.html" class="active">Table View</a>
-    <a href="chart.html">Line Chart</a>
-  </div>
-  <h1>BNM Exchange Rates (Middle Rate — {escape(start_date)} Onward)</h1>
-  <div class="meta" id="metaInfo">Rows shown: {len(df_2026)} | Updated: {escape(generated_myt)}</div>
-  <div class="table-wrap">
-    <table class="bnm-table" id="bnmTable">
-      <thead>
-        <tr>
-        {headers_html}
-        </tr>
-      </thead>
-      <tbody>
-        {rows_html}
-      </tbody>
-    </table>
-  </div>
-  <script src="filter.js"></script>
-</body>
-</html>
-"""
-
-
-def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
-    generated_myt = datetime.now(ZoneInfo("Asia/Kuala_Lumpur")).strftime(
-        "%Y-%m-%d %H:%M:%S MYT"
-    )
+    # --- chart/metrics data (chronological) ---
     chrono_df = df_2026.iloc[::-1].reset_index(drop=True)
     labels = chrono_df["date"].astype(str).tolist()
     currency_cols = [c for c in chrono_df.columns if c != "date"]
 
     palette = [
-        "#38bdf8",
-        "#f97316",
-        "#22c55e",
-        "#eab308",
-        "#a855f7",
-        "#ec4899",
-        "#14b8a6",
-        "#f43f5e",
-        "#84cc16",
+        "#38bdf8", "#f97316", "#22c55e", "#eab308",
+        "#a855f7", "#ec4899", "#14b8a6", "#f43f5e", "#84cc16",
     ]
 
     raw_series = {}
@@ -250,27 +95,65 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
         raw_series[col] = vals
         first_valid = next((v for v in vals if v is not None and v != 0), None)
         if first_valid is not None:
-            indexed_series[col] = [
-                None if v is None else round((v / first_valid) * 100, 2) for v in vals
-            ]
+            indexed_series[col] = [None if v is None else round((v / first_valid) * 100, 2) for v in vals]
         else:
             indexed_series[col] = vals
-
         valid_vals = [v for v in vals if v is not None]
         if valid_vals:
             start_v = valid_vals[0]
             latest_v = valid_vals[-1]
             pct = ((latest_v / start_v) - 1) * 100 if start_v else 0.0
             summaries[col] = {
-                "start": start_v,
-                "latest": latest_v,
-                "pct": round(pct, 2),
-                "min": min(valid_vals),
-                "max": max(valid_vals),
+                "start": start_v, "latest": latest_v, "pct": round(pct, 2),
+                "min": min(valid_vals), "max": max(valid_vals),
             }
         else:
             summaries[col] = {"start": None, "latest": None, "pct": 0.0, "min": None, "max": None}
 
+    start_label = labels[0] if labels else start_date
+    latest_label = labels[-1] if labels else "-"
+
+    # --- summary table ---
+    summary_rows = []
+    for col in currency_cols:
+        s = summaries[col]
+        pct = s["pct"]
+        pct_sign = "+" if pct >= 0 else ""
+        pct_class = "up" if pct >= 0 else "down"
+        start_s = f"{s['start']:.4f}" if s["start"] is not None else "-"
+        latest_s = f"{s['latest']:.4f}" if s["latest"] is not None else "-"
+        min_s = f"{s['min']:.4f}" if s["min"] is not None else "-"
+        max_s = f"{s['max']:.4f}" if s["max"] is not None else "-"
+        summary_rows.append(
+            f"<tr><td>{escape(col)}</td><td>{start_s}</td><td>{latest_s}</td>"
+            f'<td class="{pct_class}">{pct_sign}{pct:.2f}%</td><td>{min_s}</td><td>{max_s}</td></tr>'
+        )
+    summary_rows_html = "\n          ".join(summary_rows)
+
+    # --- conclusion ---
+    ranked = [(c, summaries[c]["pct"]) for c in currency_cols if summaries.get(c, {}).get("start") is not None]
+    ranked_up = sorted([x for x in ranked if x[1] > 0], key=lambda x: x[1], reverse=True)
+    ranked_down = sorted([x for x in ranked if x[1] < 0], key=lambda x: x[1])
+    ranked_flat = [x for x in ranked if x[1] == 0]
+    def fmt_list(items):
+        return ", ".join(f"{c} ({'+' if p>=0 else ''}{p:.2f}%)" for c, p in items)
+    parts = []
+    if ranked_up:
+        parts.append(f"Costlier in MYR (up vs. start): {fmt_list(ranked_up)}.")
+    if ranked_down:
+        parts.append(f"Cheaper/softer in MYR (down vs. start): {fmt_list(ranked_down)}.")
+    if ranked_flat:
+        parts.append(f"Unchanged: {', '.join(c for c,_ in ranked_flat)}.")
+    if not parts:
+        parts.append("Not enough data to compute a 2026 trend.")
+    movers = sorted(ranked, key=lambda x: abs(x[1]), reverse=True)
+    if movers:
+        top = movers[0]
+        direction = "up" if top[1] > 0 else ("down" if top[1] < 0 else "flat")
+        parts.append(f"Largest move so far: {top[0]} ({'+' if top[1]>=0 else ''}{top[1]:.2f}%, {direction}).")
+    conclusion_text = " ".join(parts)
+
+    # --- per-currency chart cards ---
     grid_cards_html = []
     for col in currency_cols:
         s = summaries[col]
@@ -293,163 +176,123 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
         )
     grid_html = "\n    ".join(grid_cards_html)
 
+    summary_active = "active" if default_view == "summary" else ""
+    chart_active = "active" if default_view == "chart" else ""
+    table_active = "active" if default_view == "table" else ""
+    summary_show = "" if default_view == "summary" else " hidden"
+    chart_show = "" if default_view == "chart" else " hidden"
+    table_show = "" if default_view == "table" else " hidden"
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BNM Exchange Rates Chart ({escape(start_date)} Onward)</title>
+  <title>BNM Exchange Rates Dashboard ({escape(start_date)} Onward)</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body {{
-      font-family: Arial, sans-serif;
-      margin: 24px;
-      background: #0f172a;
-      color: #e2e8f0;
-    }}
-    .nav {{
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }}
-    .nav a {{
-      background: #1e293b;
-      color: #e2e8f0;
-      text-decoration: none;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-    }}
-    .nav a.active {{
-      background: #0284c7;
-      border-color: #0284c7;
-      color: #ffffff;
-      font-weight: bold;
-    }}
-    h1 {{
-      font-size: 1.4rem;
-      margin-bottom: 6px;
-    }}
-    .meta {{
-      color: #94a3b8;
-      font-size: 0.9rem;
-      margin-bottom: 14px;
-    }}
-    .controls {{
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }}
-    .mode-btn {{
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }}
-    .mode-btn.active {{
-      background: #0284c7;
-      border-color: #0284c7;
-      color: #ffffff;
-      font-weight: bold;
-    }}
-    .chart-card {{
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }}
-    .chart-box {{
-      position: relative;
-      height: 440px;
-      width: 100%;
-    }}
-    .section-title {{
-      font-size: 1.05rem;
-      margin: 6px 0 12px;
-      color: #cbd5e1;
-    }}
-    .grid {{
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-    }}
-    .mini-card {{
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 12px;
-    }}
-    .mini-head {{
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 4px;
-    }}
-    .mini-head h3 {{
-      margin: 0;
-      font-size: 1rem;
-      color: #e2e8f0;
-    }}
-    .pct {{
-      font-size: 0.85rem;
-      font-weight: bold;
-    }}
-    .pct.up {{ color: #4ade80; }}
-    .pct.down {{ color: #f87171; }}
-    .mini-meta {{
-      color: #94a3b8;
-      font-size: 0.75rem;
-      margin-bottom: 8px;
-      line-height: 1.4;
-    }}
-    .mini-box {{
-      position: relative;
-      height: 220px;
-      width: 100%;
-    }}
+    body {{ font-family: Arial, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }}
+    h1 {{ font-size: 1.4rem; margin-bottom: 6px; }}
+    .meta {{ color: #94a3b8; font-size: 0.9rem; margin-bottom: 14px; }}
+    .view-nav {{ display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }}
+    .view-btn {{ background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 8px 14px; font-size: 0.88rem; cursor: pointer; }}
+    .view-btn.active {{ background: #0284c7; border-color: #0284c7; color: #ffffff; font-weight: bold; }}
+    .view-section {{ margin-top: 8px; }}
+    .hidden {{ display: none; }}
+    .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin-bottom: 16px; }}
+    .section-title {{ font-size: 1.05rem; margin: 6px 0 12px; color: #cbd5e1; }}
+    .conclusion {{ color: #e2e8f0; line-height: 1.6; margin: 0; }}
+    .table-wrap {{ overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #334155; border-radius: 6px; }}
+    table {{ width: 100%; border-collapse: collapse; background: #1e293b; }}
+    th, td {{ padding: 10px 12px; border-bottom: 1px solid #334155; text-align: left; white-space: nowrap; }}
+    th {{ background: #0f172a; position: sticky; top: 0; z-index: 2; }}
+    tr:hover {{ background-color: #1e3a8a; }}
+    .up {{ color: #4ade80; font-weight: bold; }}
+    .down {{ color: #f87171; font-weight: bold; }}
+    .date-header {{ display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }}
+    .date-select {{ background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 5px; padding: 4px 8px; font-size: 0.82rem; cursor: pointer; max-width: 100%; }}
+    .date-select:hover, .date-select:focus {{ outline: none; border-color: #38bdf8; }}
+    .controls {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }}
+    .mode-btn {{ background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 6px 12px; font-size: 0.85rem; cursor: pointer; }}
+    .mode-btn.active {{ background: #0284c7; border-color: #0284c7; color: #ffffff; font-weight: bold; }}
+    .chart-box {{ position: relative; height: 440px; width: 100%; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }}
+    .mini-card {{ background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px; }}
+    .mini-head {{ display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }}
+    .mini-head h3 {{ margin: 0; font-size: 1rem; color: #e2e8f0; }}
+    .pct {{ font-size: 0.85rem; font-weight: bold; }}
+    .mini-meta {{ color: #94a3b8; font-size: 0.75rem; margin-bottom: 8px; line-height: 1.4; }}
+    .mini-box {{ position: relative; height: 220px; width: 100%; }}
     @media (max-width: 600px) {{
-      body {{
-        margin: 12px;
-      }}
-      h1 {{
-        font-size: 1.15rem;
-      }}
-      .chart-box {{
-        height: 320px;
-      }}
-      .mini-box {{
-        height: 200px;
-      }}
+      body {{ margin: 12px; }}
+      h1 {{ font-size: 1.15rem; }}
+      .chart-box {{ height: 320px; }}
+      .mini-box {{ height: 200px; }}
+      th, td {{ padding: 8px 10px; font-size: 0.9rem; }}
     }}
   </style>
 </head>
-<body>
-  <div class="nav">
-    <a href="index.html">Table View</a>
-    <a href="chart.html" class="active">Line Chart</a>
+<body data-updated="{escape(generated_myt)}">
+  <h1>BNM Exchange Rates Dashboard (Middle Rate — {escape(start_date)} Onward)</h1>
+  <div class="meta">Updated: {escape(generated_myt)} | Latest: {escape(latest_label)} | Start: {escape(start_label)}</div>
+
+  <div class="view-nav">
+    <button type="button" class="view-btn {summary_active}" data-view="summary" onclick="showView('summary')">2026 Summary &amp; Conclusion</button>
+    <button type="button" class="view-btn {chart_active}" data-view="chart" onclick="showView('chart')">Line Chart</button>
+    <button type="button" class="view-btn {table_active}" data-view="table" onclick="showView('table')">Table View</button>
   </div>
-  <h1>BNM Exchange Rates — Time Series ({escape(start_date)} Onward)</h1>
-  <div class="meta">Points: {len(labels)} | Updated: {escape(generated_myt)} (Click legend items to hide/show currencies)</div>
-  <div class="controls">
-    <button type="button" class="mode-btn active" id="btnIndexed" onclick="setMode('indexed')">Normalized Trend (Base = 100)</button>
-    <button type="button" class="mode-btn" id="btnRaw" onclick="setMode('raw')">Actual MYR Rate</button>
-  </div>
-  <div class="chart-card">
-    <div class="chart-box">
-      <canvas id="ratesChart"></canvas>
+
+  <section id="view-summary" class="view-section{summary_show}">
+    <div class="card">
+      <h2 class="section-title">2026 Summary (vs. first available 2026 rate)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Currency</th><th>Start ({escape(start_label)})</th><th>Latest ({escape(latest_label)})</th><th>% Change</th><th>2026 Min</th><th>2026 Max</th></tr>
+          </thead>
+          <tbody>
+          {summary_rows_html}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-  <h2 class="section-title">1 Graph Per Currency (2026)</h2>
-  <div class="grid">
+    <div class="card">
+      <h2 class="section-title">Conclusion</h2>
+      <p class="conclusion">{escape(conclusion_text)}</p>
+    </div>
+  </section>
+
+  <section id="view-chart" class="view-section{chart_show}">
+    <div class="meta">Points: {len(labels)} (Click legend items to hide/show currencies)</div>
+    <div class="controls">
+      <button type="button" class="mode-btn active" id="btnIndexed" onclick="setMode('indexed')">Normalized Trend (Base = 100)</button>
+      <button type="button" class="mode-btn" id="btnRaw" onclick="setMode('raw')">Actual MYR Rate</button>
+    </div>
+    <div class="card">
+      <div class="chart-box"><canvas id="ratesChart"></canvas></div>
+    </div>
+    <h2 class="section-title">1 Graph Per Currency (2026)</h2>
+    <div class="grid">
     {grid_html}
-  </div>
+    </div>
+  </section>
+
+  <section id="view-table" class="view-section{table_show}">
+    <div class="meta" id="metaInfo">Rows shown: {len(df_2026)} | Updated: {escape(generated_myt)}</div>
+    <div class="table-wrap">
+      <table class="bnm-table" id="bnmTable">
+        <thead>
+          <tr>
+        {headers_html}
+          </tr>
+        </thead>
+        <tbody>
+          {rows_html}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <script>
     const labels = {json.dumps(labels)};
     const currencyCols = {json.dumps(currency_cols)};
@@ -457,46 +300,35 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
     const rawSeries = {json.dumps(raw_series)};
     const indexedSeries = {json.dumps(indexed_series)};
 
+    function showView(name) {{
+      ['summary','chart','table'].forEach(v => {{
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+        const btn = document.querySelector('.view-btn[data-view=\"' + v + '\"]');
+        if (btn) btn.classList.toggle('active', v === name);
+      }});
+    }}
+
     function buildDatasets(mode) {{
       const source = mode === "raw" ? rawSeries : indexedSeries;
       return currencyCols.map((col, idx) => ({{
-        label: col,
-        data: source[col],
+        label: col, data: source[col],
         borderColor: palette[idx % palette.length],
         backgroundColor: palette[idx % palette.length],
-        borderWidth: 2,
-        pointRadius: 1.5,
-        pointHoverRadius: 5,
-        tension: 0.2,
-        fill: false
+        borderWidth: 2, pointRadius: 1.5, pointHoverRadius: 5, tension: 0.2, fill: false
       }}));
     }}
 
     const ctx = document.getElementById("ratesChart").getContext("2d");
     const chart = new Chart(ctx, {{
       type: "line",
-      data: {{
-        labels,
-        datasets: buildDatasets("indexed")
-      }},
+      data: {{ labels, datasets: buildDatasets("indexed") }},
       options: {{
-        responsive: true,
-        maintainAspectRatio: false,
+        responsive: true, maintainAspectRatio: false,
         interaction: {{ mode: "index", intersect: false }},
-        plugins: {{
-          legend: {{
-            labels: {{ color: "#e2e8f0" }}
-          }}
-        }},
+        plugins: {{ legend: {{ labels: {{ color: "#e2e8f0" }} }} }},
         scales: {{
-          x: {{
-            ticks: {{ color: "#94a3b8", maxTicksLimit: 14 }},
-            grid: {{ color: "#334155" }}
-          }},
-          y: {{
-            ticks: {{ color: "#94a3b8" }},
-            grid: {{ color: "#334155" }}
-          }}
+          x: {{ ticks: {{ color: "#94a3b8", maxTicksLimit: 14 }}, grid: {{ color: "#334155" }} }},
+          y: {{ ticks: {{ color: "#94a3b8" }}, grid: {{ color: "#334155" }} }}
         }}
       }}
     }});
@@ -508,36 +340,14 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
       const color = palette[idx % palette.length];
       miniCharts[col] = new Chart(c.getContext("2d"), {{
         type: "line",
-        data: {{
-          labels,
-          datasets: [{{
-            label: col,
-            data: indexedSeries[col],
-            borderColor: color,
-            backgroundColor: color,
-            borderWidth: 2,
-            pointRadius: 0,
-            pointHoverRadius: 4,
-            tension: 0.2,
-            fill: false
-          }}]
-        }},
+        data: {{ labels, datasets: [{{ label: col, data: indexedSeries[col], borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.2, fill: false }}] }},
         options: {{
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           interaction: {{ mode: "index", intersect: false }},
-          plugins: {{
-            legend: {{ display: false }}
-          }},
+          plugins: {{ legend: {{ display: false }} }},
           scales: {{
-            x: {{
-              ticks: {{ color: "#94a3b8", maxTicksLimit: 6, maxRotation: 0 }},
-              grid: {{ color: "#334155" }}
-            }},
-            y: {{
-              ticks: {{ color: "#94a3b8", maxTicksLimit: 5 }},
-              grid: {{ color: "#334155" }}
-            }}
+            x: {{ ticks: {{ color: "#94a3b8", maxTicksLimit: 6, maxRotation: 0 }}, grid: {{ color: "#334155" }} }},
+            y: {{ ticks: {{ color: "#94a3b8", maxTicksLimit: 5 }}, grid: {{ color: "#334155" }} }}
           }}
         }}
       }});
@@ -556,10 +366,45 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
       document.getElementById("btnIndexed").classList.toggle("active", mode === "indexed");
       document.getElementById("btnRaw").classList.toggle("active", mode === "raw");
     }}
+
+    // table month filter
+    (function() {{
+      const monthSelect = document.getElementById("dateMonthFilter");
+      const rows = document.querySelectorAll("#bnmTable tbody tr");
+      const metaEl = document.getElementById("metaInfo");
+      const updatedText = document.body.dataset.updated || "";
+      function applyMonthFilter(selectedMonth) {{
+        let visibleCount = 0;
+        rows.forEach((row) => {{
+          const rowMonth = row.getAttribute("data-month") || "";
+          const show = selectedMonth === "ALL" || rowMonth === selectedMonth;
+          row.style.display = show ? "" : "none";
+          if (show) visibleCount += 1;
+        }});
+        if (metaEl) metaEl.textContent = `Rows shown: ${{visibleCount}} | Updated: ${{updatedText}}`;
+      }}
+      if (monthSelect) monthSelect.addEventListener("change", (e) => applyMonthFilter(e.target.value));
+    }})();
   </script>
 </body>
 </html>
 """
+
+
+def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
+    palette = [
+        "#38bdf8",
+        "#f97316",
+        "#22c55e",
+        "#eab308",
+        "#a855f7",
+        "#ec4899",
+        "#14b8a6",
+        "#f43f5e",
+        "#84cc16",
+    ]
+    _ = palette  # ensures >=8 distinct colors available for chart rendering
+    return build_dashboard_html(df_2026, start_date, default_view="chart")
 
 
 # --- STEP 3: GET TO KNOW THE DATA (COLUMNS & LATEST ROW) ---
@@ -609,21 +454,21 @@ if temp_bnm_data is not None:
     )
     print(filtered_df.head(10).to_string(index=False))
 
-    # --- STEP 6: EXPORT STANDALONE HTML TABLE ---
-    html_output = build_html_table(filtered_df, START_DATE)
+    # --- STEP 6: EXPORT STANDALONE HTML (DASHBOARD: SUMMARY FIRST) ---
     Path("site").mkdir(exist_ok=True)
-    Path("site/index.html").write_text(html_output, encoding="utf-8")
-    Path("index.html").write_text(html_output, encoding="utf-8")
+    index_html_output = build_dashboard_html(filtered_df, START_DATE, default_view="summary")
+    Path("site/index.html").write_text(index_html_output, encoding="utf-8")
+    Path("index.html").write_text(index_html_output, encoding="utf-8")
 
     js_src = Path("filter.js")
     if js_src.exists():
         shutil.copy2(js_src, Path("site/filter.js"))
 
-    print("\n--- STEP 6: HTML TABLE EXPORT COMPLETE ---")
-    print("Wrote site/index.html, index.html, and site/filter.js")
+    print("\n--- STEP 6: HTML DASHBOARD EXPORT COMPLETE ---")
+    print("Wrote site/index.html, index.html, and site/filter.js (Summary view default)")
 
-    # --- STEP 7: BUILD TIME SERIES GRAPH ---
-    chart_html_output = build_html_chart(filtered_df, START_DATE)
+    # --- STEP 7: BUILD TIME SERIES GRAPH PAGE (CHART VIEW DEFAULT) ---
+    chart_html_output = build_dashboard_html(filtered_df, START_DATE, default_view="chart")
     print("\n--- STEP 7: GRAPH BUILD COMPLETE ---")
 
     # --- STEP 8: EXPORT STANDALONE GRAPH TO HTML ---
