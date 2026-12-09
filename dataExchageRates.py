@@ -130,28 +130,62 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
         )
     summary_rows_html = "\n          ".join(summary_rows)
 
-    # --- conclusion ---
+    # --- conclusion / travel takeaway (dynamic, from live calculated values) ---
     ranked = [(c, summaries[c]["pct"]) for c in currency_cols if summaries.get(c, {}).get("start") is not None]
     ranked_up = sorted([x for x in ranked if x[1] > 0], key=lambda x: x[1], reverse=True)
     ranked_down = sorted([x for x in ranked if x[1] < 0], key=lambda x: x[1])
     ranked_flat = [x for x in ranked if x[1] == 0]
+
     def fmt_list(items):
-        return ", ".join(f"{c} ({'+' if p>=0 else ''}{p:.2f}%)" for c, p in items)
+        return ", ".join(f"{c} ({'+' if p >= 0 else ''}{p:.2f}%)" for c, p in items)
+
     parts = []
     if ranked_up:
         parts.append(f"Costlier in MYR (up vs. start): {fmt_list(ranked_up)}.")
     if ranked_down:
         parts.append(f"Cheaper/softer in MYR (down vs. start): {fmt_list(ranked_down)}.")
     if ranked_flat:
-        parts.append(f"Unchanged: {', '.join(c for c,_ in ranked_flat)}.")
+        parts.append(f"Unchanged: {', '.join(c for c, _ in ranked_flat)}.")
     if not parts:
         parts.append("Not enough data to compute a 2026 trend.")
     movers = sorted(ranked, key=lambda x: abs(x[1]), reverse=True)
     if movers:
         top = movers[0]
         direction = "up" if top[1] > 0 else ("down" if top[1] < 0 else "flat")
-        parts.append(f"Largest move so far: {top[0]} ({'+' if top[1]>=0 else ''}{top[1]:.2f}%, {direction}).")
+        parts.append(f"Largest move so far: {top[0]} ({'+' if top[1] >= 0 else ''}{top[1]:.2f}%, {direction}).")
     conclusion_text = " ".join(parts)
+
+    takeaway_parts = []
+    if not ranked:
+        takeaway_text = "2026 Travel Takeaway: Not enough 2026 data yet to compare currencies."
+    else:
+        best_discount = min(ranked, key=lambda x: x[1])  # most negative / smallest
+        biggest_increase = max(ranked, key=lambda x: x[1])
+        if best_discount[1] < 0:
+            takeaway_parts.append(f"Biggest discount: {best_discount[0]} ({best_discount[1]:.2f}% vs. start, cheaper in MYR).")
+        elif best_discount[1] == 0:
+            takeaway_parts.append(f"No currency is down so far; {best_discount[0]} is flat (0.00%).")
+        else:
+            takeaway_parts.append(f"No currency is down so far; smallest increase is {best_discount[0]} (+{best_discount[1]:.2f}%).")
+
+        other_cheaper = [x for x in ranked_down if x[0] != best_discount[0]]
+        flat_ones = [x for x in ranked_flat if x[0] != best_discount[0]]
+        if other_cheaper or flat_ones:
+            extras = []
+            if other_cheaper:
+                extras.append("other cheaper/softer: " + fmt_list(other_cheaper))
+            if flat_ones:
+                extras.append("flat: " + ", ".join(c for c, _ in flat_ones))
+            takeaway_parts.append("Also " + "; ".join(extras) + ".")
+
+        if biggest_increase[1] > 0:
+            top_ups = [x for x in ranked_up[:3]]
+            takeaway_parts.append(f"Costlier in MYR (largest increases): {fmt_list(top_ups)}.")
+        elif biggest_increase[1] == 0:
+            takeaway_parts.append("No currencies are up; all tracked currencies are flat vs. start.")
+        else:
+            takeaway_parts.append(f"All tracked currencies are down vs. start; smallest drop is {biggest_increase[0]} ({biggest_increase[1]:.2f}%).")
+        takeaway_text = "2026 Travel Takeaway: " + " ".join(takeaway_parts)
 
     # --- per-currency chart cards ---
     grid_cards_html = []
@@ -255,6 +289,10 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
           </tbody>
         </table>
       </div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">2026 Travel Takeaway</h2>
+      <p class="conclusion">{escape(takeaway_text)}</p>
     </div>
     <div class="card">
       <h2 class="section-title">Conclusion</h2>
