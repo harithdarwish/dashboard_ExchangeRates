@@ -18,7 +18,31 @@
     .meta {
       color: #94a3b8;
       font-size: 0.9rem;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .filter-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .filter-btn:hover {
+      background: #334155;
+    }
+    .filter-btn.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      font-weight: bold;
     }
     .table-wrap {
       overflow-x: auto;
@@ -48,258 +72,265 @@
     tr.highlight-2026:hover {
       background-color: #1e3a8a;
     }
-    .badge-2026 {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 6px;
-      font-size: 0.72rem;
-      font-weight: bold;
-      border-radius: 4px;
-      background: #0284c7;
-      color: #ffffff;
-    }
   </style>
 </head>
-<body>
+<body data-updated="2026-12-09 22:47:48 MYT">
   <h1>BNM Exchange Rates (Middle Rate — 2026-01-01 Onward)</h1>
-  <div class="meta">Rows shown: 229 | Updated: 2026-12-08 09:50:08 MYT</div>
+  <div class="meta" id="metaInfo">Rows shown: 230 | Updated: 2026-12-09 22:47:48 MYT</div>
+  <div class="filter-bar">
+    <button type="button" class="filter-btn active" data-month="ALL" onclick="filterByMonth('ALL', this)">All Months</button>
+    <button type="button" class="filter-btn" data-month="12" onclick="filterByMonth('12', this)">Month 12</button>
+    <button type="button" class="filter-btn" data-month="11" onclick="filterByMonth('11', this)">Month 11</button>
+    <button type="button" class="filter-btn" data-month="10" onclick="filterByMonth('10', this)">Month 10</button>
+    <button type="button" class="filter-btn" data-month="09" onclick="filterByMonth('09', this)">Month 09</button>
+    <button type="button" class="filter-btn" data-month="08" onclick="filterByMonth('08', this)">Month 08</button>
+    <button type="button" class="filter-btn" data-month="07" onclick="filterByMonth('07', this)">Month 07</button>
+    <button type="button" class="filter-btn" data-month="06" onclick="filterByMonth('06', this)">Month 06</button>
+    <button type="button" class="filter-btn" data-month="05" onclick="filterByMonth('05', this)">Month 05</button>
+    <button type="button" class="filter-btn" data-month="04" onclick="filterByMonth('04', this)">Month 04</button>
+    <button type="button" class="filter-btn" data-month="03" onclick="filterByMonth('03', this)">Month 03</button>
+    <button type="button" class="filter-btn" data-month="02" onclick="filterByMonth('02', this)">Month 02</button>
+    <button type="button" class="filter-btn" data-month="01" onclick="filterByMonth('01', this)">Month 01</button>
+  </div>
   <div class="table-wrap">
-    <table class="bnm-table">
+    <table class="bnm-table" id="bnmTable">
       <thead>
         <tr><th>date</th><th>SAR</th><th>JPY</th><th>SGD</th><th>IDR</th><th>VND</th><th>CHF</th><th>USD</th></tr>
       </thead>
       <tbody>
-        <tr class="highlight-2026"><td>12-08 <span class="badge-2026">2026+</span></td><td>1.1088</td><td>0.0260</td><td>3.2196</td><td>0.0002</td><td>0.0002</td><td>4.8862</td><td>4.1630</td></tr>
-<tr class="highlight-2026"><td>12-07 <span class="badge-2026">2026+</span></td><td>1.1154</td><td>0.0260</td><td>3.2313</td><td>0.0002</td><td>0.0002</td><td>4.9123</td><td>4.1865</td></tr>
-<tr class="highlight-2026"><td>12-04 <span class="badge-2026">2026+</span></td><td>1.1118</td><td>0.0259</td><td>3.2223</td><td>0.0002</td><td>0.0002</td><td>4.8896</td><td>4.1730</td></tr>
-<tr class="highlight-2026"><td>12-03 <span class="badge-2026">2026+</span></td><td>1.1104</td><td>0.0259</td><td>3.2199</td><td>0.0002</td><td>0.0002</td><td>4.9056</td><td>4.1680</td></tr>
-<tr class="highlight-2026"><td>12-02 <span class="badge-2026">2026+</span></td><td>1.1054</td><td>0.0258</td><td>3.2070</td><td>0.0002</td><td>0.0002</td><td>4.8938</td><td>4.1475</td></tr>
-<tr class="highlight-2026"><td>12-01 <span class="badge-2026">2026+</span></td><td>1.0994</td><td>0.0258</td><td>3.1958</td><td>0.0002</td><td>0.0002</td><td>4.9028</td><td>4.1250</td></tr>
-<tr class="highlight-2026"><td>11-30 <span class="badge-2026">2026+</span></td><td>1.0989</td><td>0.0258</td><td>3.1939</td><td>0.0002</td><td>0.0002</td><td>4.9256</td><td>4.1225</td></tr>
-<tr class="highlight-2026"><td>11-27 <span class="badge-2026">2026+</span></td><td>1.0972</td><td>0.0258</td><td>3.1888</td><td>0.0002</td><td>0.0002</td><td>4.9302</td><td>4.1160</td></tr>
-<tr class="highlight-2026"><td>11-26 <span class="badge-2026">2026+</span></td><td>1.0973</td><td>0.0259</td><td>3.1918</td><td>0.0002</td><td>0.0002</td><td>4.9522</td><td>4.1165</td></tr>
-<tr class="highlight-2026"><td>11-25 <span class="badge-2026">2026+</span></td><td>1.0952</td><td>0.0258</td><td>3.1880</td><td>0.0002</td><td>0.0002</td><td>4.9169</td><td>4.1100</td></tr>
-<tr class="highlight-2026"><td>11-24 <span class="badge-2026">2026+</span></td><td>1.0976</td><td>0.0259</td><td>3.1897</td><td>0.0002</td><td>0.0002</td><td>4.8948</td><td>4.1185</td></tr>
-<tr class="highlight-2026"><td>11-23 <span class="badge-2026">2026+</span></td><td>1.0959</td><td>0.0259</td><td>3.1882</td><td>0.0002</td><td>0.0002</td><td>4.8912</td><td>4.1115</td></tr>
-<tr class="highlight-2026"><td>11-20 <span class="badge-2026">2026+</span></td><td>1.0968</td><td>0.0258</td><td>3.1861</td><td>0.0002</td><td>0.0002</td><td>4.8799</td><td>4.1145</td></tr>
-<tr class="highlight-2026"><td>11-19 <span class="badge-2026">2026+</span></td><td>1.0954</td><td>0.0258</td><td>3.1882</td><td>0.0002</td><td>0.0002</td><td>4.8760</td><td>4.1090</td></tr>
-<tr class="highlight-2026"><td>11-18 <span class="badge-2026">2026+</span></td><td>1.0912</td><td>0.0257</td><td>3.1765</td><td>0.0002</td><td>0.0002</td><td>4.8643</td><td>4.0940</td></tr>
-<tr class="highlight-2026"><td>11-17 <span class="badge-2026">2026+</span></td><td>1.0905</td><td>0.0257</td><td>3.1739</td><td>0.0002</td><td>0.0002</td><td>4.8688</td><td>4.0920</td></tr>
-<tr class="highlight-2026"><td>11-16 <span class="badge-2026">2026+</span></td><td>1.0882</td><td>0.0256</td><td>3.1709</td><td>0.0002</td><td>0.0002</td><td>4.8651</td><td>4.0840</td></tr>
-<tr class="highlight-2026"><td>11-13 <span class="badge-2026">2026+</span></td><td>1.0879</td><td>0.0255</td><td>3.1725</td><td>0.0002</td><td>0.0002</td><td>4.8846</td><td>4.0830</td></tr>
-<tr class="highlight-2026"><td>11-12 <span class="badge-2026">2026+</span></td><td>1.0871</td><td>0.0256</td><td>3.1771</td><td>0.0002</td><td>0.0002</td><td>4.9038</td><td>4.0800</td></tr>
-<tr class="highlight-2026"><td>11-11 <span class="badge-2026">2026+</span></td><td>1.0837</td><td>0.0256</td><td>3.1740</td><td>0.0002</td><td>0.0002</td><td>4.9270</td><td>4.0675</td></tr>
-<tr class="highlight-2026"><td>11-10 <span class="badge-2026">2026+</span></td><td>1.0803</td><td>0.0257</td><td>3.1703</td><td>0.0002</td><td>0.0002</td><td>4.9469</td><td>4.0550</td></tr>
-<tr class="highlight-2026"><td>11-06 <span class="badge-2026">2026+</span></td><td>1.0795</td><td>0.0257</td><td>3.1701</td><td>0.0002</td><td>0.0002</td><td>4.9630</td><td>4.0520</td></tr>
-<tr class="highlight-2026"><td>11-05 <span class="badge-2026">2026+</span></td><td>1.0799</td><td>0.0256</td><td>3.1731</td><td>0.0002</td><td>0.0002</td><td>4.9703</td><td>4.0535</td></tr>
-<tr class="highlight-2026"><td>11-04 <span class="badge-2026">2026+</span></td><td>1.0845</td><td>0.0257</td><td>3.1789</td><td>0.0002</td><td>0.0002</td><td>4.9728</td><td>4.0710</td></tr>
-<tr class="highlight-2026"><td>11-03 <span class="badge-2026">2026+</span></td><td>1.0855</td><td>0.0258</td><td>3.1839</td><td>0.0002</td><td>0.0002</td><td>4.9765</td><td>4.0740</td></tr>
-<tr class="highlight-2026"><td>11-02 <span class="badge-2026">2026+</span></td><td>1.0821</td><td>0.0257</td><td>3.1760</td><td>0.0002</td><td>0.0002</td><td>4.9239</td><td>4.0610</td></tr>
-<tr class="highlight-2026"><td>10-30 <span class="badge-2026">2026+</span></td><td>1.0780</td><td>0.0257</td><td>3.1639</td><td>0.0002</td><td>0.0002</td><td>4.9260</td><td>4.0455</td></tr>
-<tr class="highlight-2026"><td>10-29 <span class="badge-2026">2026+</span></td><td>1.0859</td><td>0.0258</td><td>3.1789</td><td>0.0002</td><td>0.0002</td><td>4.9159</td><td>4.0750</td></tr>
-<tr class="highlight-2026"><td>10-28 <span class="badge-2026">2026+</span></td><td>1.0885</td><td>0.0259</td><td>3.1877</td><td>0.0002</td><td>0.0002</td><td>4.9255</td><td>4.0850</td></tr>
-<tr class="highlight-2026"><td>10-27 <span class="badge-2026">2026+</span></td><td>1.0891</td><td>0.0259</td><td>3.1911</td><td>0.0002</td><td>0.0002</td><td>4.9375</td><td>4.0875</td></tr>
-<tr class="highlight-2026"><td>10-26 <span class="badge-2026">2026+</span></td><td>1.0885</td><td>0.0260</td><td>3.1963</td><td>0.0002</td><td>0.0002</td><td>4.9584</td><td>4.0855</td></tr>
-<tr class="highlight-2026"><td>10-23 <span class="badge-2026">2026+</span></td><td>1.0877</td><td>0.0261</td><td>3.1964</td><td>0.0002</td><td>0.0002</td><td>4.9753</td><td>4.0810</td></tr>
-<tr class="highlight-2026"><td>10-22 <span class="badge-2026">2026+</span></td><td>1.0876</td><td>0.0258</td><td>3.1938</td><td>0.0002</td><td>0.0002</td><td>4.9483</td><td>4.0797</td></tr>
-<tr class="highlight-2026"><td>10-21 <span class="badge-2026">2026+</span></td><td>1.0882</td><td>0.0258</td><td>3.1942</td><td>0.0002</td><td>0.0002</td><td>4.9431</td><td>4.0818</td></tr>
-<tr class="highlight-2026"><td>10-20 <span class="badge-2026">2026+</span></td><td>1.0883</td><td>0.0257</td><td>3.1919</td><td>0.0002</td><td>0.0002</td><td>4.9437</td><td>4.0835</td></tr>
-<tr class="highlight-2026"><td>10-19 <span class="badge-2026">2026+</span></td><td>1.0872</td><td>0.0258</td><td>3.1886</td><td>0.0002</td><td>0.0002</td><td>4.9500</td><td>4.0800</td></tr>
-<tr class="highlight-2026"><td>10-16 <span class="badge-2026">2026+</span></td><td>1.0878</td><td>0.0258</td><td>3.1834</td><td>0.0002</td><td>0.0002</td><td>4.9309</td><td>4.0825</td></tr>
-<tr class="highlight-2026"><td>10-15 <span class="badge-2026">2026+</span></td><td>1.0875</td><td>0.0259</td><td>3.1816</td><td>0.0002</td><td>0.0002</td><td>4.9154</td><td>4.0830</td></tr>
-<tr class="highlight-2026"><td>10-14 <span class="badge-2026">2026+</span></td><td>1.0869</td><td>0.0258</td><td>3.1884</td><td>0.0002</td><td>0.0002</td><td>4.9027</td><td>4.0820</td></tr>
-<tr class="highlight-2026"><td>10-13 <span class="badge-2026">2026+</span></td><td>1.0883</td><td>0.0258</td><td>3.1915</td><td>0.0002</td><td>0.0002</td><td>4.9008</td><td>4.0875</td></tr>
-<tr class="highlight-2026"><td>10-12 <span class="badge-2026">2026+</span></td><td>1.0877</td><td>0.0258</td><td>3.1925</td><td>0.0002</td><td>0.0002</td><td>4.9250</td><td>4.0850</td></tr>
-<tr class="highlight-2026"><td>10-09 <span class="badge-2026">2026+</span></td><td>1.0896</td><td>0.0259</td><td>3.1945</td><td>0.0002</td><td>0.0002</td><td>4.9200</td><td>4.0905</td></tr>
-<tr class="highlight-2026"><td>10-08 <span class="badge-2026">2026+</span></td><td>1.0885</td><td>0.0259</td><td>3.1938</td><td>0.0002</td><td>0.0002</td><td>4.9055</td><td>4.0865</td></tr>
-<tr class="highlight-2026"><td>10-07 <span class="badge-2026">2026+</span></td><td>1.0885</td><td>0.0258</td><td>3.1966</td><td>0.0002</td><td>0.0002</td><td>4.9075</td><td>4.0858</td></tr>
-<tr class="highlight-2026"><td>10-06 <span class="badge-2026">2026+</span></td><td>1.0882</td><td>0.0259</td><td>3.1931</td><td>0.0002</td><td>0.0002</td><td>4.9170</td><td>4.0853</td></tr>
-<tr class="highlight-2026"><td>10-05 <span class="badge-2026">2026+</span></td><td>1.0878</td><td>0.0259</td><td>3.1921</td><td>0.0002</td><td>0.0002</td><td>4.9291</td><td>4.0840</td></tr>
-<tr class="highlight-2026"><td>10-02 <span class="badge-2026">2026+</span></td><td>1.0888</td><td>0.0259</td><td>3.1898</td><td>0.0002</td><td>0.0002</td><td>4.9158</td><td>4.0880</td></tr>
-<tr class="highlight-2026"><td>10-01 <span class="badge-2026">2026+</span></td><td>1.0885</td><td>0.0259</td><td>3.1971</td><td>0.0002</td><td>0.0002</td><td>4.8929</td><td>4.0870</td></tr>
-<tr class="highlight-2026"><td>09-30 <span class="badge-2026">2026+</span></td><td>1.0863</td><td>0.0260</td><td>3.1913</td><td>0.0002</td><td>0.0002</td><td>4.8891</td><td>4.0790</td></tr>
-<tr class="highlight-2026"><td>09-29 <span class="badge-2026">2026+</span></td><td>1.0886</td><td>0.0260</td><td>3.1982</td><td>0.0002</td><td>0.0002</td><td>4.9102</td><td>4.0870</td></tr>
-<tr class="highlight-2026"><td>09-28 <span class="badge-2026">2026+</span></td><td>1.0871</td><td>0.0259</td><td>3.1918</td><td>0.0002</td><td>0.0002</td><td>4.9195</td><td>4.0815</td></tr>
-<tr class="highlight-2026"><td>09-25 <span class="badge-2026">2026+</span></td><td>1.0844</td><td>0.0257</td><td>3.1820</td><td>0.0002</td><td>0.0002</td><td>4.9176</td><td>4.0715</td></tr>
-<tr class="highlight-2026"><td>09-24 <span class="badge-2026">2026+</span></td><td>1.0895</td><td>0.0259</td><td>3.1945</td><td>0.0002</td><td>0.0002</td><td>4.9582</td><td>4.0910</td></tr>
-<tr class="highlight-2026"><td>09-23 <span class="badge-2026">2026+</span></td><td>1.0826</td><td>0.0258</td><td>3.1884</td><td>0.0002</td><td>0.0002</td><td>4.9531</td><td>4.0655</td></tr>
-<tr class="highlight-2026"><td>09-22 <span class="badge-2026">2026+</span></td><td>1.0850</td><td>0.0259</td><td>3.1943</td><td>0.0002</td><td>0.0002</td><td>4.9662</td><td>4.0755</td></tr>
-<tr class="highlight-2026"><td>09-21 <span class="badge-2026">2026+</span></td><td>1.0855</td><td>0.0260</td><td>3.1960</td><td>0.0002</td><td>0.0002</td><td>4.9571</td><td>4.0775</td></tr>
-<tr class="highlight-2026"><td>09-18 <span class="badge-2026">2026+</span></td><td>1.0888</td><td>0.0262</td><td>3.2057</td><td>0.0002</td><td>0.0002</td><td>4.9609</td><td>4.0900</td></tr>
-<tr class="highlight-2026"><td>09-17 <span class="badge-2026">2026+</span></td><td>1.0917</td><td>0.0263</td><td>3.2089</td><td>0.0002</td><td>0.0002</td><td>4.9658</td><td>4.1005</td></tr>
-<tr class="highlight-2026"><td>09-15 <span class="badge-2026">2026+</span></td><td>1.0848</td><td>0.0263</td><td>3.2060</td><td>0.0002</td><td>0.0002</td><td>4.9832</td><td>4.0740</td></tr>
-<tr class="highlight-2026"><td>09-14 <span class="badge-2026">2026+</span></td><td>1.0839</td><td>0.0265</td><td>3.2107</td><td>0.0002</td><td>0.0002</td><td>4.9807</td><td>4.0705</td></tr>
-<tr class="highlight-2026"><td>09-11 <span class="badge-2026">2026+</span></td><td>1.0851</td><td>0.0264</td><td>3.2149</td><td>0.0002</td><td>0.0002</td><td>5.0129</td><td>4.0745</td></tr>
-<tr class="highlight-2026"><td>09-10 <span class="badge-2026">2026+</span></td><td>1.0843</td><td>0.0265</td><td>3.2205</td><td>0.0002</td><td>0.0002</td><td>5.0262</td><td>4.0715</td></tr>
-<tr class="highlight-2026"><td>09-09 <span class="badge-2026">2026+</span></td><td>1.0832</td><td>0.0265</td><td>3.2173</td><td>0.0002</td><td>0.0002</td><td>5.0287</td><td>4.0675</td></tr>
-<tr class="highlight-2026"><td>09-08 <span class="badge-2026">2026+</span></td><td>1.0773</td><td>0.0263</td><td>3.1971</td><td>0.0002</td><td>0.0002</td><td>4.9994</td><td>4.0458</td></tr>
-<tr class="highlight-2026"><td>09-07 <span class="badge-2026">2026+</span></td><td>1.0772</td><td>0.0259</td><td>3.1938</td><td>0.0002</td><td>0.0002</td><td>4.9963</td><td>4.0450</td></tr>
-<tr class="highlight-2026"><td>09-04 <span class="badge-2026">2026+</span></td><td>1.0754</td><td>0.0259</td><td>3.1873</td><td>0.0002</td><td>0.0002</td><td>4.9988</td><td>4.0383</td></tr>
-<tr class="highlight-2026"><td>09-03 <span class="badge-2026">2026+</span></td><td>1.0747</td><td>0.0254</td><td>3.1752</td><td>0.0002</td><td>0.0002</td><td>4.9655</td><td>4.0355</td></tr>
-<tr class="highlight-2026"><td>09-02 <span class="badge-2026">2026+</span></td><td>1.0767</td><td>0.0252</td><td>3.1741</td><td>0.0002</td><td>0.0002</td><td>4.9751</td><td>4.0425</td></tr>
-<tr class="highlight-2026"><td>09-01 <span class="badge-2026">2026+</span></td><td>1.0745</td><td>0.0252</td><td>3.1735</td><td>0.0002</td><td>0.0002</td><td>4.9892</td><td>4.0345</td></tr>
-<tr class="highlight-2026"><td>08-28 <span class="badge-2026">2026+</span></td><td>1.0728</td><td>0.0253</td><td>3.1694</td><td>0.0002</td><td>0.0002</td><td>5.0096</td><td>4.0280</td></tr>
-<tr class="highlight-2026"><td>08-27 <span class="badge-2026">2026+</span></td><td>1.0726</td><td>0.0253</td><td>3.1685</td><td>0.0002</td><td>0.0002</td><td>5.0016</td><td>4.0270</td></tr>
-<tr class="highlight-2026"><td>08-26 <span class="badge-2026">2026+</span></td><td>1.0751</td><td>0.0254</td><td>3.1793</td><td>0.0002</td><td>0.0002</td><td>5.0346</td><td>4.0365</td></tr>
-<tr class="highlight-2026"><td>08-24 <span class="badge-2026">2026+</span></td><td>1.0749</td><td>0.0254</td><td>3.1806</td><td>0.0002</td><td>0.0002</td><td>5.0463</td><td>4.0360</td></tr>
-<tr class="highlight-2026"><td>08-21 <span class="badge-2026">2026+</span></td><td>1.0778</td><td>0.0254</td><td>3.1829</td><td>0.0002</td><td>0.0002</td><td>5.0575</td><td>4.0470</td></tr>
-<tr class="highlight-2026"><td>08-20 <span class="badge-2026">2026+</span></td><td>1.0772</td><td>0.0255</td><td>3.1798</td><td>0.0002</td><td>0.0002</td><td>5.0620</td><td>4.0445</td></tr>
-<tr class="highlight-2026"><td>08-19 <span class="badge-2026">2026+</span></td><td>1.0820</td><td>0.0255</td><td>3.1771</td><td>0.0002</td><td>0.0002</td><td>5.0015</td><td>4.0625</td></tr>
-<tr class="highlight-2026"><td>08-18 <span class="badge-2026">2026+</span></td><td>1.0799</td><td>0.0254</td><td>3.1743</td><td>0.0002</td><td>0.0002</td><td>5.0006</td><td>4.0545</td></tr>
-<tr class="highlight-2026"><td>08-17 <span class="badge-2026">2026+</span></td><td>1.0876</td><td>0.0257</td><td>3.1952</td><td>0.0002</td><td>0.0002</td><td>5.0296</td><td>4.0833</td></tr>
-<tr class="highlight-2026"><td>08-14 <span class="badge-2026">2026+</span></td><td>1.0889</td><td>0.0256</td><td>3.1933</td><td>0.0002</td><td>0.0002</td><td>5.0237</td><td>4.0880</td></tr>
-<tr class="highlight-2026"><td>08-13 <span class="badge-2026">2026+</span></td><td>1.0879</td><td>0.0256</td><td>3.1919</td><td>0.0002</td><td>0.0002</td><td>5.0252</td><td>4.0845</td></tr>
-<tr class="highlight-2026"><td>08-12 <span class="badge-2026">2026+</span></td><td>1.0890</td><td>0.0257</td><td>3.1937</td><td>0.0002</td><td>0.0002</td><td>5.0388</td><td>4.0890</td></tr>
-<tr class="highlight-2026"><td>08-11 <span class="badge-2026">2026+</span></td><td>1.0899</td><td>0.0257</td><td>3.1970</td><td>0.0002</td><td>0.0002</td><td>5.0540</td><td>4.0925</td></tr>
-<tr class="highlight-2026"><td>08-10 <span class="badge-2026">2026+</span></td><td>1.0885</td><td>0.0259</td><td>3.1957</td><td>0.0002</td><td>0.0002</td><td>5.0560</td><td>4.0870</td></tr>
-<tr class="highlight-2026"><td>08-07 <span class="badge-2026">2026+</span></td><td>1.0904</td><td>0.0258</td><td>3.1896</td><td>0.0002</td><td>0.0002</td><td>5.0366</td><td>4.0940</td></tr>
-<tr class="highlight-2026"><td>08-06 <span class="badge-2026">2026+</span></td><td>1.0890</td><td>0.0259</td><td>3.1937</td><td>0.0002</td><td>0.0002</td><td>5.0710</td><td>4.0900</td></tr>
-<tr class="highlight-2026"><td>08-05 <span class="badge-2026">2026+</span></td><td>1.0889</td><td>0.0260</td><td>3.1903</td><td>0.0002</td><td>0.0002</td><td>5.0556</td><td>4.0895</td></tr>
-<tr class="highlight-2026"><td>08-04 <span class="badge-2026">2026+</span></td><td>1.0905</td><td>0.0260</td><td>3.1928</td><td>0.0002</td><td>0.0002</td><td>5.0546</td><td>4.0955</td></tr>
-<tr class="highlight-2026"><td>08-03 <span class="badge-2026">2026+</span></td><td>1.0871</td><td>0.0261</td><td>3.1893</td><td>0.0002</td><td>0.0002</td><td>5.0598</td><td>4.0825</td></tr>
-<tr class="highlight-2026"><td>07-31 <span class="badge-2026">2026+</span></td><td>1.0867</td><td>0.0254</td><td>3.1799</td><td>0.0002</td><td>0.0002</td><td>5.0614</td><td>4.0805</td></tr>
-<tr class="highlight-2026"><td>07-30 <span class="badge-2026">2026+</span></td><td>1.0882</td><td>0.0250</td><td>3.1688</td><td>0.0002</td><td>0.0002</td><td>5.0150</td><td>4.0855</td></tr>
-<tr class="highlight-2026"><td>07-29 <span class="badge-2026">2026+</span></td><td>1.0896</td><td>0.0250</td><td>3.1655</td><td>0.0002</td><td>0.0002</td><td>4.9942</td><td>4.0905</td></tr>
-<tr class="highlight-2026"><td>07-28 <span class="badge-2026">2026+</span></td><td>1.0882</td><td>0.0249</td><td>3.1626</td><td>0.0002</td><td>0.0002</td><td>4.9893</td><td>4.0850</td></tr>
-<tr class="highlight-2026"><td>07-27 <span class="badge-2026">2026+</span></td><td>1.0889</td><td>0.0250</td><td>3.1702</td><td>0.0002</td><td>0.0002</td><td>5.0150</td><td>4.0875</td></tr>
-<tr class="highlight-2026"><td>07-24 <span class="badge-2026">2026+</span></td><td>1.0909</td><td>0.0250</td><td>3.1693</td><td>0.0002</td><td>0.0002</td><td>5.0162</td><td>4.0950</td></tr>
-<tr class="highlight-2026"><td>07-23 <span class="badge-2026">2026+</span></td><td>1.0889</td><td>0.0251</td><td>3.1674</td><td>0.0002</td><td>0.0002</td><td>5.0224</td><td>4.0875</td></tr>
-<tr class="highlight-2026"><td>07-22 <span class="badge-2026">2026+</span></td><td>1.0901</td><td>0.0251</td><td>3.1680</td><td>0.0002</td><td>0.0002</td><td>5.0351</td><td>4.0920</td></tr>
-<tr class="highlight-2026"><td>07-21 <span class="badge-2026">2026+</span></td><td>1.0891</td><td>0.0252</td><td>3.1673</td><td>0.0002</td><td>0.0002</td><td>5.0460</td><td>4.0895</td></tr>
-<tr class="highlight-2026"><td>07-20 <span class="badge-2026">2026+</span></td><td>1.0878</td><td>0.0252</td><td>3.1634</td><td>0.0002</td><td>0.0002</td><td>5.0554</td><td>4.0850</td></tr>
-<tr class="highlight-2026"><td>07-17 <span class="badge-2026">2026+</span></td><td>1.0871</td><td>0.0251</td><td>3.1642</td><td>0.0002</td><td>0.0002</td><td>5.0510</td><td>4.0825</td></tr>
-<tr class="highlight-2026"><td>07-16 <span class="badge-2026">2026+</span></td><td>1.0846</td><td>0.0251</td><td>3.1600</td><td>0.0002</td><td>0.0002</td><td>5.0600</td><td>4.0725</td></tr>
-<tr class="highlight-2026"><td>07-15 <span class="badge-2026">2026+</span></td><td>1.0823</td><td>0.0251</td><td>3.1507</td><td>0.0002</td><td>0.0002</td><td>5.0281</td><td>4.0650</td></tr>
-<tr class="highlight-2026"><td>07-14 <span class="badge-2026">2026+</span></td><td>1.0862</td><td>0.0251</td><td>3.1510</td><td>0.0002</td><td>0.0002</td><td>5.0068</td><td>4.0785</td></tr>
-<tr class="highlight-2026"><td>07-13 <span class="badge-2026">2026+</span></td><td>1.0864</td><td>0.0252</td><td>3.1530</td><td>0.0002</td><td>0.0002</td><td>5.0339</td><td>4.0790</td></tr>
-<tr class="highlight-2026"><td>07-10 <span class="badge-2026">2026+</span></td><td>1.0835</td><td>0.0251</td><td>3.1490</td><td>0.0002</td><td>0.0002</td><td>5.0487</td><td>4.0675</td></tr>
-<tr class="highlight-2026"><td>07-09 <span class="badge-2026">2026+</span></td><td>1.0857</td><td>0.0251</td><td>3.1521</td><td>0.0002</td><td>0.0002</td><td>5.0480</td><td>4.0765</td></tr>
-<tr class="highlight-2026"><td>07-08 <span class="badge-2026">2026+</span></td><td>1.0874</td><td>0.0251</td><td>3.1563</td><td>0.0002</td><td>0.0002</td><td>5.0470</td><td>4.0825</td></tr>
-<tr class="highlight-2026"><td>07-07 <span class="badge-2026">2026+</span></td><td>1.0869</td><td>0.0252</td><td>3.1586</td><td>0.0002</td><td>0.0002</td><td>5.0655</td><td>4.0815</td></tr>
-<tr class="highlight-2026"><td>07-06 <span class="badge-2026">2026+</span></td><td>1.0839</td><td>0.0252</td><td>3.1509</td><td>0.0002</td><td>0.0002</td><td>5.0641</td><td>4.0695</td></tr>
-<tr class="highlight-2026"><td>07-03 <span class="badge-2026">2026+</span></td><td>1.0840</td><td>0.0253</td><td>3.1498</td><td>0.0002</td><td>0.0002</td><td>5.0638</td><td>4.0700</td></tr>
-<tr class="highlight-2026"><td>07-02 <span class="badge-2026">2026+</span></td><td>1.0894</td><td>0.0252</td><td>3.1570</td><td>0.0002</td><td>0.0002</td><td>5.0544</td><td>4.0910</td></tr>
-<tr class="highlight-2026"><td>07-01 <span class="badge-2026">2026+</span></td><td>1.0858</td><td>0.0251</td><td>3.1504</td><td>0.0002</td><td>0.0002</td><td>5.0430</td><td>4.0795</td></tr>
-<tr class="highlight-2026"><td>06-30 <span class="badge-2026">2026+</span></td><td>1.0787</td><td>0.0250</td><td>3.1319</td><td>0.0002</td><td>0.0002</td><td>5.0142</td><td>4.0510</td></tr>
-<tr class="highlight-2026"><td>06-29 <span class="badge-2026">2026+</span></td><td>1.0854</td><td>0.0252</td><td>3.1487</td><td>0.0002</td><td>0.0002</td><td>5.0330</td><td>4.0760</td></tr>
-<tr class="highlight-2026"><td>06-26 <span class="badge-2026">2026+</span></td><td>1.0939</td><td>0.0254</td><td>3.1672</td><td>0.0002</td><td>0.0002</td><td>5.0688</td><td>4.1075</td></tr>
-<tr class="highlight-2026"><td>06-25 <span class="badge-2026">2026+</span></td><td>1.0999</td><td>0.0255</td><td>3.1827</td><td>0.0002</td><td>0.0002</td><td>5.0828</td><td>4.1295</td></tr>
-<tr class="highlight-2026"><td>06-24 <span class="badge-2026">2026+</span></td><td>1.1049</td><td>0.0257</td><td>3.1980</td><td>0.0002</td><td>0.0002</td><td>5.1207</td><td>4.1480</td></tr>
-<tr class="highlight-2026"><td>06-23 <span class="badge-2026">2026+</span></td><td>1.1024</td><td>0.0256</td><td>3.1996</td><td>0.0002</td><td>0.0002</td><td>5.1190</td><td>4.1390</td></tr>
-<tr class="highlight-2026"><td>06-22 <span class="badge-2026">2026+</span></td><td>1.1033</td><td>0.0256</td><td>3.2054</td><td>0.0002</td><td>0.0002</td><td>5.1263</td><td>4.1410</td></tr>
-<tr class="highlight-2026"><td>06-19 <span class="badge-2026">2026+</span></td><td>1.0969</td><td>0.0256</td><td>3.1915</td><td>0.0002</td><td>0.0002</td><td>5.1162</td><td>4.1170</td></tr>
-<tr class="highlight-2026"><td>06-18 <span class="badge-2026">2026+</span></td><td>1.0893</td><td>0.0254</td><td>3.1740</td><td>0.0002</td><td>0.0002</td><td>5.1174</td><td>4.0880</td></tr>
-<tr class="highlight-2026"><td>06-16 <span class="badge-2026">2026+</span></td><td>1.0809</td><td>0.0253</td><td>3.1623</td><td>0.0002</td><td>0.0002</td><td>5.1057</td><td>4.0560</td></tr>
-<tr class="highlight-2026"><td>06-15 <span class="badge-2026">2026+</span></td><td>1.0776</td><td>0.0253</td><td>3.1556</td><td>0.0002</td><td>0.0002</td><td>5.0897</td><td>4.0440</td></tr>
-<tr class="highlight-2026"><td>06-12 <span class="badge-2026">2026+</span></td><td>1.0804</td><td>0.0253</td><td>3.1569</td><td>0.0002</td><td>0.0002</td><td>5.0961</td><td>4.0560</td></tr>
-<tr class="highlight-2026"><td>06-11 <span class="badge-2026">2026+</span></td><td>1.0857</td><td>0.0254</td><td>3.1654</td><td>0.0002</td><td>0.0002</td><td>5.0992</td><td>4.0755</td></tr>
-<tr class="highlight-2026"><td>06-10 <span class="badge-2026">2026+</span></td><td>1.0826</td><td>0.0253</td><td>3.1589</td><td>0.0002</td><td>0.0002</td><td>5.0886</td><td>4.0650</td></tr>
-<tr class="highlight-2026"><td>06-09 <span class="badge-2026">2026+</span></td><td>1.0833</td><td>0.0254</td><td>3.1575</td><td>0.0002</td><td>0.0002</td><td>5.0965</td><td>4.0675</td></tr>
-<tr class="highlight-2026"><td>06-08 <span class="badge-2026">2026+</span></td><td>1.0828</td><td>0.0254</td><td>3.1516</td><td>0.0002</td><td>0.0002</td><td>5.1081</td><td>4.0655</td></tr>
-<tr class="highlight-2026"><td>06-05 <span class="badge-2026">2026+</span></td><td>1.0714</td><td>0.0251</td><td>3.1300</td><td>0.0002</td><td>0.0002</td><td>5.0973</td><td>4.0225</td></tr>
-<tr class="highlight-2026"><td>06-04 <span class="badge-2026">2026+</span></td><td>1.0646</td><td>0.0250</td><td>3.1150</td><td>0.0002</td><td>0.0002</td><td>5.0506</td><td>3.9965</td></tr>
-<tr class="highlight-2026"><td>06-03 <span class="badge-2026">2026+</span></td><td>1.0590</td><td>0.0249</td><td>3.1061</td><td>0.0002</td><td>0.0002</td><td>5.0454</td><td>3.9745</td></tr>
-<tr class="highlight-2026"><td>05-29 <span class="badge-2026">2026+</span></td><td>1.0576</td><td>0.0249</td><td>3.1093</td><td>0.0002</td><td>0.0002</td><td>5.0635</td><td>3.9690</td></tr>
-<tr class="highlight-2026"><td>05-28 <span class="badge-2026">2026+</span></td><td>1.0579</td><td>0.0249</td><td>3.1058</td><td>0.0002</td><td>0.0002</td><td>5.0394</td><td>3.9700</td></tr>
-<tr class="highlight-2026"><td>05-26 <span class="badge-2026">2026+</span></td><td>1.0540</td><td>0.0249</td><td>3.0971</td><td>0.0002</td><td>0.0001</td><td>5.0488</td><td>3.9550</td></tr>
-<tr class="highlight-2026"><td>05-25 <span class="badge-2026">2026+</span></td><td>1.0526</td><td>0.0249</td><td>3.0936</td><td>0.0002</td><td>0.0001</td><td>5.0486</td><td>3.9500</td></tr>
-<tr class="highlight-2026"><td>05-22 <span class="badge-2026">2026+</span></td><td>1.0552</td><td>0.0249</td><td>3.0979</td><td>0.0002</td><td>0.0001</td><td>5.0327</td><td>3.9600</td></tr>
-<tr class="highlight-2026"><td>05-21 <span class="badge-2026">2026+</span></td><td>1.0550</td><td>0.0249</td><td>3.0981</td><td>0.0002</td><td>0.0001</td><td>5.0299</td><td>3.9590</td></tr>
-<tr class="highlight-2026"><td>05-20 <span class="badge-2026">2026+</span></td><td>1.0610</td><td>0.0250</td><td>3.1048</td><td>0.0002</td><td>0.0002</td><td>5.0437</td><td>3.9815</td></tr>
-<tr class="highlight-2026"><td>05-19 <span class="badge-2026">2026+</span></td><td>1.0591</td><td>0.0250</td><td>3.1062</td><td>0.0002</td><td>0.0002</td><td>5.0614</td><td>3.9745</td></tr>
-<tr class="highlight-2026"><td>05-18 <span class="badge-2026">2026+</span></td><td>1.0595</td><td>0.0250</td><td>3.1027</td><td>0.0002</td><td>0.0002</td><td>5.0499</td><td>3.9760</td></tr>
-<tr class="highlight-2026"><td>05-15 <span class="badge-2026">2026+</span></td><td>1.0499</td><td>0.0249</td><td>3.0850</td><td>0.0002</td><td>0.0001</td><td>5.0204</td><td>3.9400</td></tr>
-<tr class="highlight-2026"><td>05-14 <span class="badge-2026">2026+</span></td><td>1.0466</td><td>0.0249</td><td>3.0867</td><td>0.0002</td><td>0.0001</td><td>5.0253</td><td>3.9270</td></tr>
-<tr class="highlight-2026"><td>05-13 <span class="badge-2026">2026+</span></td><td>1.0482</td><td>0.0249</td><td>3.0923</td><td>0.0002</td><td>0.0001</td><td>5.0413</td><td>3.9330</td></tr>
-<tr class="highlight-2026"><td>05-12 <span class="badge-2026">2026+</span></td><td>1.0468</td><td>0.0249</td><td>3.0918</td><td>0.0002</td><td>0.0001</td><td>5.0417</td><td>3.9275</td></tr>
-<tr class="highlight-2026"><td>05-11 <span class="badge-2026">2026+</span></td><td>1.0452</td><td>0.0250</td><td>3.0930</td><td>0.0002</td><td>0.0001</td><td>5.0408</td><td>3.9210</td></tr>
-<tr class="highlight-2026"><td>05-08 <span class="badge-2026">2026+</span></td><td>1.0447</td><td>0.0250</td><td>3.0870</td><td>0.0002</td><td>0.0001</td><td>5.0202</td><td>3.9185</td></tr>
-<tr class="highlight-2026"><td>05-07 <span class="badge-2026">2026+</span></td><td>1.0431</td><td>0.0250</td><td>3.0851</td><td>0.0002</td><td>0.0001</td><td>5.0228</td><td>3.9130</td></tr>
-<tr class="highlight-2026"><td>05-06 <span class="badge-2026">2026+</span></td><td>1.0524</td><td>0.0251</td><td>3.1021</td><td>0.0002</td><td>0.0001</td><td>5.0547</td><td>3.9490</td></tr>
-<tr class="highlight-2026"><td>05-05 <span class="badge-2026">2026+</span></td><td>1.0570</td><td>0.0252</td><td>3.1043</td><td>0.0002</td><td>0.0002</td><td>5.0542</td><td>3.9645</td></tr>
-<tr class="highlight-2026"><td>05-04 <span class="badge-2026">2026+</span></td><td>1.0553</td><td>0.0252</td><td>3.1096</td><td>0.0002</td><td>0.0001</td><td>5.0682</td><td>3.9580</td></tr>
-<tr class="highlight-2026"><td>04-30 <span class="badge-2026">2026+</span></td><td>1.0564</td><td>0.0247</td><td>3.0942</td><td>0.0002</td><td>0.0001</td><td>5.0098</td><td>3.9620</td></tr>
-<tr class="highlight-2026"><td>04-29 <span class="badge-2026">2026+</span></td><td>1.0523</td><td>0.0247</td><td>3.0923</td><td>0.0002</td><td>0.0001</td><td>5.0029</td><td>3.9470</td></tr>
-<tr class="highlight-2026"><td>04-28 <span class="badge-2026">2026+</span></td><td>1.0539</td><td>0.0248</td><td>3.1022</td><td>0.0002</td><td>0.0001</td><td>5.0299</td><td>3.9530</td></tr>
-<tr class="highlight-2026"><td>04-27 <span class="badge-2026">2026+</span></td><td>1.0562</td><td>0.0248</td><td>3.1040</td><td>0.0002</td><td>0.0001</td><td>5.0423</td><td>3.9615</td></tr>
-<tr class="highlight-2026"><td>04-24 <span class="badge-2026">2026+</span></td><td>1.0586</td><td>0.0248</td><td>3.1066</td><td>0.0002</td><td>0.0002</td><td>5.0499</td><td>3.9705</td></tr>
-<tr class="highlight-2026"><td>04-23 <span class="badge-2026">2026+</span></td><td>1.0549</td><td>0.0248</td><td>3.1024</td><td>0.0002</td><td>0.0001</td><td>5.0443</td><td>3.9565</td></tr>
-<tr class="highlight-2026"><td>04-22 <span class="badge-2026">2026+</span></td><td>1.0549</td><td>0.0248</td><td>3.1074</td><td>0.0002</td><td>0.0001</td><td>5.0682</td><td>3.9565</td></tr>
-<tr class="highlight-2026"><td>04-21 <span class="badge-2026">2026+</span></td><td>1.0529</td><td>0.0248</td><td>3.1091</td><td>0.0002</td><td>0.0001</td><td>5.0722</td><td>3.9495</td></tr>
-<tr class="highlight-2026"><td>04-20 <span class="badge-2026">2026+</span></td><td>1.0537</td><td>0.0249</td><td>3.1063</td><td>0.0002</td><td>0.0001</td><td>5.0502</td><td>3.9525</td></tr>
-<tr class="highlight-2026"><td>04-17 <span class="badge-2026">2026+</span></td><td>1.0544</td><td>0.0248</td><td>3.1074</td><td>0.0002</td><td>0.0001</td><td>5.0501</td><td>3.9555</td></tr>
-<tr class="highlight-2026"><td>04-16 <span class="badge-2026">2026+</span></td><td>1.0527</td><td>0.0249</td><td>3.1097</td><td>0.0002</td><td>0.0001</td><td>5.0567</td><td>3.9495</td></tr>
-<tr class="highlight-2026"><td>04-15 <span class="badge-2026">2026+</span></td><td>1.0522</td><td>0.0249</td><td>3.1059</td><td>0.0002</td><td>0.0001</td><td>5.0547</td><td>3.9480</td></tr>
-<tr class="highlight-2026"><td>04-14 <span class="badge-2026">2026+</span></td><td>1.0536</td><td>0.0248</td><td>3.1045</td><td>0.0002</td><td>0.0001</td><td>5.0495</td><td>3.9540</td></tr>
-<tr class="highlight-2026"><td>04-13 <span class="badge-2026">2026+</span></td><td>1.0590</td><td>0.0249</td><td>3.1130</td><td>0.0002</td><td>0.0002</td><td>5.0145</td><td>3.9740</td></tr>
-<tr class="highlight-2026"><td>04-10 <span class="badge-2026">2026+</span></td><td>1.0587</td><td>0.0250</td><td>3.1199</td><td>0.0002</td><td>0.0002</td><td>5.0218</td><td>3.9730</td></tr>
-<tr class="highlight-2026"><td>04-09 <span class="badge-2026">2026+</span></td><td>1.0622</td><td>0.0251</td><td>3.1260</td><td>0.0002</td><td>0.0002</td><td>5.0338</td><td>3.9860</td></tr>
-<tr class="highlight-2026"><td>04-08 <span class="badge-2026">2026+</span></td><td>1.0652</td><td>0.0252</td><td>3.1337</td><td>0.0002</td><td>0.0002</td><td>5.0553</td><td>4.0000</td></tr>
-<tr class="highlight-2026"><td>04-07 <span class="badge-2026">2026+</span></td><td>1.0741</td><td>0.0252</td><td>3.1371</td><td>0.0002</td><td>0.0002</td><td>5.0482</td><td>4.0330</td></tr>
-<tr class="highlight-2026"><td>04-06 <span class="badge-2026">2026+</span></td><td>1.0741</td><td>0.0252</td><td>3.1327</td><td>0.0002</td><td>0.0002</td><td>5.0337</td><td>4.0330</td></tr>
-<tr class="highlight-2026"><td>04-03 <span class="badge-2026">2026+</span></td><td>1.0747</td><td>0.0253</td><td>3.1386</td><td>0.0002</td><td>0.0002</td><td>5.0501</td><td>4.0340</td></tr>
-<tr class="highlight-2026"><td>04-02 <span class="badge-2026">2026+</span></td><td>1.0686</td><td>0.0253</td><td>3.1277</td><td>0.0002</td><td>0.0002</td><td>5.0564</td><td>4.0105</td></tr>
-<tr class="highlight-2026"><td>04-01 <span class="badge-2026">2026+</span></td><td>1.0731</td><td>0.0254</td><td>3.1347</td><td>0.0002</td><td>0.0002</td><td>5.0540</td><td>4.0270</td></tr>
-<tr class="highlight-2026"><td>03-31 <span class="badge-2026">2026+</span></td><td>1.0763</td><td>0.0253</td><td>3.1274</td><td>0.0002</td><td>0.0002</td><td>5.0560</td><td>4.0390</td></tr>
-<tr class="highlight-2026"><td>03-30 <span class="badge-2026">2026+</span></td><td>1.0697</td><td>0.0251</td><td>3.1149</td><td>0.0002</td><td>0.0002</td><td>5.0260</td><td>4.0140</td></tr>
-<tr class="highlight-2026"><td>03-27 <span class="badge-2026">2026+</span></td><td>1.0669</td><td>0.0251</td><td>3.1120</td><td>0.0002</td><td>0.0002</td><td>5.0343</td><td>4.0025</td></tr>
-<tr class="highlight-2026"><td>03-26 <span class="badge-2026">2026+</span></td><td>1.0591</td><td>0.0249</td><td>3.1003</td><td>0.0002</td><td>0.0002</td><td>5.0177</td><td>3.9735</td></tr>
-<tr class="highlight-2026"><td>03-25 <span class="badge-2026">2026+</span></td><td>1.0513</td><td>0.0249</td><td>3.0903</td><td>0.0002</td><td>0.0001</td><td>5.0111</td><td>3.9465</td></tr>
-<tr class="highlight-2026"><td>03-24 <span class="badge-2026">2026+</span></td><td>1.0487</td><td>0.0248</td><td>3.0817</td><td>0.0002</td><td>0.0001</td><td>4.9949</td><td>3.9370</td></tr>
-<tr class="highlight-2026"><td>03-19 <span class="badge-2026">2026+</span></td><td>1.0468</td><td>0.0246</td><td>3.0646</td><td>0.0002</td><td>0.0001</td><td>4.9618</td><td>3.9300</td></tr>
-<tr class="highlight-2026"><td>03-18 <span class="badge-2026">2026+</span></td><td>1.0413</td><td>0.0246</td><td>3.0628</td><td>0.0002</td><td>0.0001</td><td>4.9793</td><td>3.9100</td></tr>
-<tr class="highlight-2026"><td>03-17 <span class="badge-2026">2026+</span></td><td>1.0468</td><td>0.0247</td><td>3.0719</td><td>0.0002</td><td>0.0001</td><td>4.9822</td><td>3.9280</td></tr>
-<tr class="highlight-2026"><td>03-16 <span class="badge-2026">2026+</span></td><td>1.0484</td><td>0.0247</td><td>3.0708</td><td>0.0002</td><td>0.0001</td><td>4.9854</td><td>3.9340</td></tr>
-<tr class="highlight-2026"><td>03-13 <span class="badge-2026">2026+</span></td><td>1.0474</td><td>0.0247</td><td>3.0749</td><td>0.0002</td><td>0.0001</td><td>5.0067</td><td>3.9305</td></tr>
-<tr class="highlight-2026"><td>03-12 <span class="badge-2026">2026+</span></td><td>1.0463</td><td>0.0247</td><td>3.0789</td><td>0.0002</td><td>0.0001</td><td>5.0256</td><td>3.9265</td></tr>
-<tr class="highlight-2026"><td>03-11 <span class="badge-2026">2026+</span></td><td>1.0454</td><td>0.0248</td><td>3.0829</td><td>0.0002</td><td>0.0001</td><td>5.0398</td><td>3.9235</td></tr>
-<tr class="highlight-2026"><td>03-10 <span class="badge-2026">2026+</span></td><td>1.0501</td><td>0.0250</td><td>3.0918</td><td>0.0002</td><td>0.0001</td><td>5.0730</td><td>3.9425</td></tr>
-<tr class="highlight-2026"><td>03-09 <span class="badge-2026">2026+</span></td><td>1.0574</td><td>0.0250</td><td>3.0888</td><td>0.0002</td><td>0.0002</td><td>5.0761</td><td>3.9685</td></tr>
-<tr class="highlight-2026"><td>03-06 <span class="badge-2026">2026+</span></td><td>1.0515</td><td>0.0251</td><td>3.0847</td><td>0.0002</td><td>0.0002</td><td>5.0544</td><td>3.9465</td></tr>
-<tr class="highlight-2026"><td>03-05 <span class="badge-2026">2026+</span></td><td>1.0472</td><td>0.0251</td><td>3.0859</td><td>0.0002</td><td>0.0001</td><td>5.0498</td><td>3.9310</td></tr>
-<tr class="highlight-2026"><td>03-04 <span class="badge-2026">2026+</span></td><td>1.0514</td><td>0.0250</td><td>3.0880</td><td>0.0002</td><td>0.0002</td><td>5.0447</td><td>3.9460</td></tr>
-<tr class="highlight-2026"><td>03-03 <span class="badge-2026">2026+</span></td><td>1.0474</td><td>0.0250</td><td>3.0882</td><td>0.0002</td><td>0.0001</td><td>5.0449</td><td>3.9310</td></tr>
-<tr class="highlight-2026"><td>03-02 <span class="badge-2026">2026+</span></td><td>1.0432</td><td>0.0250</td><td>3.0857</td><td>0.0002</td><td>0.0001</td><td>5.0898</td><td>3.9130</td></tr>
-<tr class="highlight-2026"><td>02-27 <span class="badge-2026">2026+</span></td><td>1.0383</td><td>0.0250</td><td>3.0779</td><td>0.0002</td><td>0.0001</td><td>5.0349</td><td>3.8940</td></tr>
-<tr class="highlight-2026"><td>02-26 <span class="badge-2026">2026+</span></td><td>1.0353</td><td>0.0249</td><td>3.0756</td><td>0.0002</td><td>0.0001</td><td>5.0314</td><td>3.8835</td></tr>
-<tr class="highlight-2026"><td>02-25 <span class="badge-2026">2026+</span></td><td>1.0381</td><td>0.0250</td><td>3.0745</td><td>0.0002</td><td>0.0001</td><td>5.0349</td><td>3.8945</td></tr>
-<tr class="highlight-2026"><td>02-24 <span class="badge-2026">2026+</span></td><td>1.0368</td><td>0.0251</td><td>3.0708</td><td>0.0002</td><td>0.0001</td><td>5.0207</td><td>3.8895</td></tr>
-<tr class="highlight-2026"><td>02-23 <span class="badge-2026">2026+</span></td><td>1.0359</td><td>0.0252</td><td>3.0742</td><td>0.0002</td><td>0.0001</td><td>5.0386</td><td>3.8860</td></tr>
-<tr class="highlight-2026"><td>02-20 <span class="badge-2026">2026+</span></td><td>1.0409</td><td>0.0252</td><td>3.0781</td><td>0.0002</td><td>0.0001</td><td>5.0345</td><td>3.9040</td></tr>
-<tr class="highlight-2026"><td>02-19 <span class="badge-2026">2026+</span></td><td>1.0432</td><td>0.0253</td><td>3.0873</td><td>0.0002</td><td>0.0002</td><td>5.0631</td><td>3.9125</td></tr>
-<tr class="highlight-2026"><td>02-16 <span class="badge-2026">2026+</span></td><td>1.0413</td><td>0.0255</td><td>3.0920</td><td>0.0002</td><td>0.0001</td><td>5.0800</td><td>3.9050</td></tr>
-<tr class="highlight-2026"><td>02-13 <span class="badge-2026">2026+</span></td><td>1.0413</td><td>0.0256</td><td>3.0928</td><td>0.0002</td><td>0.0001</td><td>5.0777</td><td>3.9050</td></tr>
-<tr class="highlight-2026"><td>02-12 <span class="badge-2026">2026+</span></td><td>1.0431</td><td>0.0255</td><td>3.1002</td><td>0.0002</td><td>0.0001</td><td>5.0769</td><td>3.9120</td></tr>
-<tr class="highlight-2026"><td>02-11 <span class="badge-2026">2026+</span></td><td>1.0456</td><td>0.0255</td><td>3.1011</td><td>0.0002</td><td>0.0002</td><td>5.1068</td><td>3.9220</td></tr>
-<tr class="highlight-2026"><td>02-10 <span class="badge-2026">2026+</span></td><td>1.0472</td><td>0.0252</td><td>3.1017</td><td>0.0002</td><td>0.0002</td><td>5.1176</td><td>3.9275</td></tr>
-<tr class="highlight-2026"><td>02-09 <span class="badge-2026">2026+</span></td><td>1.0482</td><td>0.0251</td><td>3.0933</td><td>0.0002</td><td>0.0002</td><td>5.0696</td><td>3.9310</td></tr>
-<tr class="highlight-2026"><td>02-06 <span class="badge-2026">2026+</span></td><td>1.0561</td><td>0.0253</td><td>3.1055</td><td>0.0002</td><td>0.0002</td><td>5.0949</td><td>3.9605</td></tr>
-<tr class="highlight-2026"><td>02-05 <span class="badge-2026">2026+</span></td><td>1.0494</td><td>0.0251</td><td>3.0931</td><td>0.0002</td><td>0.0002</td><td>5.0653</td><td>3.9355</td></tr>
-<tr class="highlight-2026"><td>02-04 <span class="badge-2026">2026+</span></td><td>1.0474</td><td>0.0252</td><td>3.0922</td><td>0.0002</td><td>0.0002</td><td>5.0596</td><td>3.9280</td></tr>
-<tr class="highlight-2026"><td>02-03 <span class="badge-2026">2026+</span></td><td>1.0551</td><td>0.0255</td><td>3.1135</td><td>0.0002</td><td>0.0002</td><td>5.0832</td><td>3.9570</td></tr>
-<tr class="highlight-2026"><td>01-30 <span class="badge-2026">2026+</span></td><td>1.0497</td><td>0.0256</td><td>3.1093</td><td>0.0002</td><td>0.0002</td><td>5.1320</td><td>3.9370</td></tr>
-<tr class="highlight-2026"><td>01-29 <span class="badge-2026">2026+</span></td><td>1.0446</td><td>0.0256</td><td>3.1042</td><td>0.0002</td><td>0.0001</td><td>5.1166</td><td>3.9175</td></tr>
-<tr class="highlight-2026"><td>01-28 <span class="badge-2026">2026+</span></td><td>1.0467</td><td>0.0257</td><td>3.1122</td><td>0.0002</td><td>0.0001</td><td>5.1388</td><td>3.9250</td></tr>
-<tr class="highlight-2026"><td>01-27 <span class="badge-2026">2026+</span></td><td>1.0587</td><td>0.0257</td><td>3.1245</td><td>0.0002</td><td>0.0002</td><td>5.1081</td><td>3.9700</td></tr>
-<tr class="highlight-2026"><td>01-26 <span class="badge-2026">2026+</span></td><td>1.0607</td><td>0.0257</td><td>3.1314</td><td>0.0002</td><td>0.0002</td><td>5.1167</td><td>3.9775</td></tr>
-<tr class="highlight-2026"><td>01-23 <span class="badge-2026">2026+</span></td><td>1.0736</td><td>0.0254</td><td>3.1435</td><td>0.0002</td><td>0.0002</td><td>5.1004</td><td>4.0260</td></tr>
-<tr class="highlight-2026"><td>01-22 <span class="badge-2026">2026+</span></td><td>1.0788</td><td>0.0256</td><td>3.1502</td><td>0.0002</td><td>0.0002</td><td>5.0871</td><td>4.0455</td></tr>
-<tr class="highlight-2026"><td>01-21 <span class="badge-2026">2026+</span></td><td>1.0815</td><td>0.0257</td><td>3.1591</td><td>0.0002</td><td>0.0002</td><td>5.1342</td><td>4.0555</td></tr>
-<tr class="highlight-2026"><td>01-20 <span class="badge-2026">2026+</span></td><td>1.0808</td><td>0.0257</td><td>3.1537</td><td>0.0002</td><td>0.0002</td><td>5.0805</td><td>4.0530</td></tr>
-<tr class="highlight-2026"><td>01-19 <span class="badge-2026">2026+</span></td><td>1.0807</td><td>0.0257</td><td>3.1510</td><td>0.0002</td><td>0.0002</td><td>5.0758</td><td>4.0525</td></tr>
-<tr class="highlight-2026"><td>01-16 <span class="badge-2026">2026+</span></td><td>1.0824</td><td>0.0256</td><td>3.1505</td><td>0.0002</td><td>0.0002</td><td>5.0495</td><td>4.0590</td></tr>
-<tr class="highlight-2026"><td>01-15 <span class="badge-2026">2026+</span></td><td>1.0799</td><td>0.0256</td><td>3.1456</td><td>0.0002</td><td>0.0002</td><td>5.0641</td><td>4.0500</td></tr>
-<tr class="highlight-2026"><td>01-14 <span class="badge-2026">2026+</span></td><td>1.0827</td><td>0.0255</td><td>3.1505</td><td>0.0002</td><td>0.0002</td><td>5.0671</td><td>4.0605</td></tr>
-<tr class="highlight-2026"><td>01-13 <span class="badge-2026">2026+</span></td><td>1.0820</td><td>0.0257</td><td>3.1551</td><td>0.0002</td><td>0.0002</td><td>5.0875</td><td>4.0575</td></tr>
-<tr class="highlight-2026"><td>01-12 <span class="badge-2026">2026+</span></td><td>1.0856</td><td>0.0258</td><td>3.1688</td><td>0.0002</td><td>0.0002</td><td>5.1047</td><td>4.0710</td></tr>
-<tr class="highlight-2026"><td>01-09 <span class="badge-2026">2026+</span></td><td>1.0848</td><td>0.0259</td><td>3.1645</td><td>0.0002</td><td>0.0002</td><td>5.0898</td><td>4.0680</td></tr>
-<tr class="highlight-2026"><td>01-08 <span class="badge-2026">2026+</span></td><td>1.0826</td><td>0.0259</td><td>3.1641</td><td>0.0002</td><td>0.0002</td><td>5.0900</td><td>4.0600</td></tr>
-<tr class="highlight-2026"><td>01-07 <span class="badge-2026">2026+</span></td><td>1.0798</td><td>0.0259</td><td>3.1631</td><td>0.0002</td><td>0.0002</td><td>5.0908</td><td>4.0495</td></tr>
-<tr class="highlight-2026"><td>01-06 <span class="badge-2026">2026+</span></td><td>1.0832</td><td>0.0260</td><td>3.1663</td><td>0.0002</td><td>0.0002</td><td>5.1297</td><td>4.0625</td></tr>
-<tr class="highlight-2026"><td>01-05 <span class="badge-2026">2026+</span></td><td>1.0832</td><td>0.0259</td><td>3.1544</td><td>0.0002</td><td>0.0002</td><td>5.1233</td><td>4.0625</td></tr>
-<tr class="highlight-2026"><td>01-02 <span class="badge-2026">2026+</span></td><td>1.0821</td><td>0.0259</td><td>3.1591</td><td>0.0002</td><td>0.0002</td><td>5.1267</td><td>4.0580</td></tr>
+        <tr class="highlight-2026" data-month="12"><td>12-09</td><td>1.1028</td><td>0.0257</td><td>3.2011</td><td>0.0002</td><td>0.0002</td><td>4.8365</td><td>4.1405</td></tr>
+<tr class="highlight-2026" data-month="12"><td>12-08</td><td>1.1088</td><td>0.0260</td><td>3.2196</td><td>0.0002</td><td>0.0002</td><td>4.8862</td><td>4.1630</td></tr>
+<tr class="highlight-2026" data-month="12"><td>12-07</td><td>1.1154</td><td>0.0260</td><td>3.2313</td><td>0.0002</td><td>0.0002</td><td>4.9123</td><td>4.1865</td></tr>
+<tr class="highlight-2026" data-month="12"><td>12-04</td><td>1.1118</td><td>0.0259</td><td>3.2223</td><td>0.0002</td><td>0.0002</td><td>4.8896</td><td>4.1730</td></tr>
+<tr class="highlight-2026" data-month="12"><td>12-03</td><td>1.1104</td><td>0.0259</td><td>3.2199</td><td>0.0002</td><td>0.0002</td><td>4.9056</td><td>4.1680</td></tr>
+<tr class="highlight-2026" data-month="12"><td>12-02</td><td>1.1054</td><td>0.0258</td><td>3.2070</td><td>0.0002</td><td>0.0002</td><td>4.8938</td><td>4.1475</td></tr>
+<tr class="highlight-2026" data-month="12"><td>12-01</td><td>1.0994</td><td>0.0258</td><td>3.1958</td><td>0.0002</td><td>0.0002</td><td>4.9028</td><td>4.1250</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-30</td><td>1.0989</td><td>0.0258</td><td>3.1939</td><td>0.0002</td><td>0.0002</td><td>4.9256</td><td>4.1225</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-27</td><td>1.0972</td><td>0.0258</td><td>3.1888</td><td>0.0002</td><td>0.0002</td><td>4.9302</td><td>4.1160</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-26</td><td>1.0973</td><td>0.0259</td><td>3.1918</td><td>0.0002</td><td>0.0002</td><td>4.9522</td><td>4.1165</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-25</td><td>1.0952</td><td>0.0258</td><td>3.1880</td><td>0.0002</td><td>0.0002</td><td>4.9169</td><td>4.1100</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-24</td><td>1.0976</td><td>0.0259</td><td>3.1897</td><td>0.0002</td><td>0.0002</td><td>4.8948</td><td>4.1185</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-23</td><td>1.0959</td><td>0.0259</td><td>3.1882</td><td>0.0002</td><td>0.0002</td><td>4.8912</td><td>4.1115</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-20</td><td>1.0968</td><td>0.0258</td><td>3.1861</td><td>0.0002</td><td>0.0002</td><td>4.8799</td><td>4.1145</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-19</td><td>1.0954</td><td>0.0258</td><td>3.1882</td><td>0.0002</td><td>0.0002</td><td>4.8760</td><td>4.1090</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-18</td><td>1.0912</td><td>0.0257</td><td>3.1765</td><td>0.0002</td><td>0.0002</td><td>4.8643</td><td>4.0940</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-17</td><td>1.0905</td><td>0.0257</td><td>3.1739</td><td>0.0002</td><td>0.0002</td><td>4.8688</td><td>4.0920</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-16</td><td>1.0882</td><td>0.0256</td><td>3.1709</td><td>0.0002</td><td>0.0002</td><td>4.8651</td><td>4.0840</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-13</td><td>1.0879</td><td>0.0255</td><td>3.1725</td><td>0.0002</td><td>0.0002</td><td>4.8846</td><td>4.0830</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-12</td><td>1.0871</td><td>0.0256</td><td>3.1771</td><td>0.0002</td><td>0.0002</td><td>4.9038</td><td>4.0800</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-11</td><td>1.0837</td><td>0.0256</td><td>3.1740</td><td>0.0002</td><td>0.0002</td><td>4.9270</td><td>4.0675</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-10</td><td>1.0803</td><td>0.0257</td><td>3.1703</td><td>0.0002</td><td>0.0002</td><td>4.9469</td><td>4.0550</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-06</td><td>1.0795</td><td>0.0257</td><td>3.1701</td><td>0.0002</td><td>0.0002</td><td>4.9630</td><td>4.0520</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-05</td><td>1.0799</td><td>0.0256</td><td>3.1731</td><td>0.0002</td><td>0.0002</td><td>4.9703</td><td>4.0535</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-04</td><td>1.0845</td><td>0.0257</td><td>3.1789</td><td>0.0002</td><td>0.0002</td><td>4.9728</td><td>4.0710</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-03</td><td>1.0855</td><td>0.0258</td><td>3.1839</td><td>0.0002</td><td>0.0002</td><td>4.9765</td><td>4.0740</td></tr>
+<tr class="highlight-2026" data-month="11"><td>11-02</td><td>1.0821</td><td>0.0257</td><td>3.1760</td><td>0.0002</td><td>0.0002</td><td>4.9239</td><td>4.0610</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-30</td><td>1.0780</td><td>0.0257</td><td>3.1639</td><td>0.0002</td><td>0.0002</td><td>4.9260</td><td>4.0455</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-29</td><td>1.0859</td><td>0.0258</td><td>3.1789</td><td>0.0002</td><td>0.0002</td><td>4.9159</td><td>4.0750</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-28</td><td>1.0885</td><td>0.0259</td><td>3.1877</td><td>0.0002</td><td>0.0002</td><td>4.9255</td><td>4.0850</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-27</td><td>1.0891</td><td>0.0259</td><td>3.1911</td><td>0.0002</td><td>0.0002</td><td>4.9375</td><td>4.0875</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-26</td><td>1.0885</td><td>0.0260</td><td>3.1963</td><td>0.0002</td><td>0.0002</td><td>4.9584</td><td>4.0855</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-23</td><td>1.0877</td><td>0.0261</td><td>3.1964</td><td>0.0002</td><td>0.0002</td><td>4.9753</td><td>4.0810</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-22</td><td>1.0876</td><td>0.0258</td><td>3.1938</td><td>0.0002</td><td>0.0002</td><td>4.9483</td><td>4.0797</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-21</td><td>1.0882</td><td>0.0258</td><td>3.1942</td><td>0.0002</td><td>0.0002</td><td>4.9431</td><td>4.0818</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-20</td><td>1.0883</td><td>0.0257</td><td>3.1919</td><td>0.0002</td><td>0.0002</td><td>4.9437</td><td>4.0835</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-19</td><td>1.0872</td><td>0.0258</td><td>3.1886</td><td>0.0002</td><td>0.0002</td><td>4.9500</td><td>4.0800</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-16</td><td>1.0878</td><td>0.0258</td><td>3.1834</td><td>0.0002</td><td>0.0002</td><td>4.9309</td><td>4.0825</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-15</td><td>1.0875</td><td>0.0259</td><td>3.1816</td><td>0.0002</td><td>0.0002</td><td>4.9154</td><td>4.0830</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-14</td><td>1.0869</td><td>0.0258</td><td>3.1884</td><td>0.0002</td><td>0.0002</td><td>4.9027</td><td>4.0820</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-13</td><td>1.0883</td><td>0.0258</td><td>3.1915</td><td>0.0002</td><td>0.0002</td><td>4.9008</td><td>4.0875</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-12</td><td>1.0877</td><td>0.0258</td><td>3.1925</td><td>0.0002</td><td>0.0002</td><td>4.9250</td><td>4.0850</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-09</td><td>1.0896</td><td>0.0259</td><td>3.1945</td><td>0.0002</td><td>0.0002</td><td>4.9200</td><td>4.0905</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-08</td><td>1.0885</td><td>0.0259</td><td>3.1938</td><td>0.0002</td><td>0.0002</td><td>4.9055</td><td>4.0865</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-07</td><td>1.0885</td><td>0.0258</td><td>3.1966</td><td>0.0002</td><td>0.0002</td><td>4.9075</td><td>4.0858</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-06</td><td>1.0882</td><td>0.0259</td><td>3.1931</td><td>0.0002</td><td>0.0002</td><td>4.9170</td><td>4.0853</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-05</td><td>1.0878</td><td>0.0259</td><td>3.1921</td><td>0.0002</td><td>0.0002</td><td>4.9291</td><td>4.0840</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-02</td><td>1.0888</td><td>0.0259</td><td>3.1898</td><td>0.0002</td><td>0.0002</td><td>4.9158</td><td>4.0880</td></tr>
+<tr class="highlight-2026" data-month="10"><td>10-01</td><td>1.0885</td><td>0.0259</td><td>3.1971</td><td>0.0002</td><td>0.0002</td><td>4.8929</td><td>4.0870</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-30</td><td>1.0863</td><td>0.0260</td><td>3.1913</td><td>0.0002</td><td>0.0002</td><td>4.8891</td><td>4.0790</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-29</td><td>1.0886</td><td>0.0260</td><td>3.1982</td><td>0.0002</td><td>0.0002</td><td>4.9102</td><td>4.0870</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-28</td><td>1.0871</td><td>0.0259</td><td>3.1918</td><td>0.0002</td><td>0.0002</td><td>4.9195</td><td>4.0815</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-25</td><td>1.0844</td><td>0.0257</td><td>3.1820</td><td>0.0002</td><td>0.0002</td><td>4.9176</td><td>4.0715</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-24</td><td>1.0895</td><td>0.0259</td><td>3.1945</td><td>0.0002</td><td>0.0002</td><td>4.9582</td><td>4.0910</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-23</td><td>1.0826</td><td>0.0258</td><td>3.1884</td><td>0.0002</td><td>0.0002</td><td>4.9531</td><td>4.0655</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-22</td><td>1.0850</td><td>0.0259</td><td>3.1943</td><td>0.0002</td><td>0.0002</td><td>4.9662</td><td>4.0755</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-21</td><td>1.0855</td><td>0.0260</td><td>3.1960</td><td>0.0002</td><td>0.0002</td><td>4.9571</td><td>4.0775</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-18</td><td>1.0888</td><td>0.0262</td><td>3.2057</td><td>0.0002</td><td>0.0002</td><td>4.9609</td><td>4.0900</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-17</td><td>1.0917</td><td>0.0263</td><td>3.2089</td><td>0.0002</td><td>0.0002</td><td>4.9658</td><td>4.1005</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-15</td><td>1.0848</td><td>0.0263</td><td>3.2060</td><td>0.0002</td><td>0.0002</td><td>4.9832</td><td>4.0740</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-14</td><td>1.0839</td><td>0.0265</td><td>3.2107</td><td>0.0002</td><td>0.0002</td><td>4.9807</td><td>4.0705</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-11</td><td>1.0851</td><td>0.0264</td><td>3.2149</td><td>0.0002</td><td>0.0002</td><td>5.0129</td><td>4.0745</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-10</td><td>1.0843</td><td>0.0265</td><td>3.2205</td><td>0.0002</td><td>0.0002</td><td>5.0262</td><td>4.0715</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-09</td><td>1.0832</td><td>0.0265</td><td>3.2173</td><td>0.0002</td><td>0.0002</td><td>5.0287</td><td>4.0675</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-08</td><td>1.0773</td><td>0.0263</td><td>3.1971</td><td>0.0002</td><td>0.0002</td><td>4.9994</td><td>4.0458</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-07</td><td>1.0772</td><td>0.0259</td><td>3.1938</td><td>0.0002</td><td>0.0002</td><td>4.9963</td><td>4.0450</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-04</td><td>1.0754</td><td>0.0259</td><td>3.1873</td><td>0.0002</td><td>0.0002</td><td>4.9988</td><td>4.0383</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-03</td><td>1.0747</td><td>0.0254</td><td>3.1752</td><td>0.0002</td><td>0.0002</td><td>4.9655</td><td>4.0355</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-02</td><td>1.0767</td><td>0.0252</td><td>3.1741</td><td>0.0002</td><td>0.0002</td><td>4.9751</td><td>4.0425</td></tr>
+<tr class="highlight-2026" data-month="09"><td>09-01</td><td>1.0745</td><td>0.0252</td><td>3.1735</td><td>0.0002</td><td>0.0002</td><td>4.9892</td><td>4.0345</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-28</td><td>1.0728</td><td>0.0253</td><td>3.1694</td><td>0.0002</td><td>0.0002</td><td>5.0096</td><td>4.0280</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-27</td><td>1.0726</td><td>0.0253</td><td>3.1685</td><td>0.0002</td><td>0.0002</td><td>5.0016</td><td>4.0270</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-26</td><td>1.0751</td><td>0.0254</td><td>3.1793</td><td>0.0002</td><td>0.0002</td><td>5.0346</td><td>4.0365</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-24</td><td>1.0749</td><td>0.0254</td><td>3.1806</td><td>0.0002</td><td>0.0002</td><td>5.0463</td><td>4.0360</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-21</td><td>1.0778</td><td>0.0254</td><td>3.1829</td><td>0.0002</td><td>0.0002</td><td>5.0575</td><td>4.0470</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-20</td><td>1.0772</td><td>0.0255</td><td>3.1798</td><td>0.0002</td><td>0.0002</td><td>5.0620</td><td>4.0445</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-19</td><td>1.0820</td><td>0.0255</td><td>3.1771</td><td>0.0002</td><td>0.0002</td><td>5.0015</td><td>4.0625</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-18</td><td>1.0799</td><td>0.0254</td><td>3.1743</td><td>0.0002</td><td>0.0002</td><td>5.0006</td><td>4.0545</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-17</td><td>1.0876</td><td>0.0257</td><td>3.1952</td><td>0.0002</td><td>0.0002</td><td>5.0296</td><td>4.0833</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-14</td><td>1.0889</td><td>0.0256</td><td>3.1933</td><td>0.0002</td><td>0.0002</td><td>5.0237</td><td>4.0880</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-13</td><td>1.0879</td><td>0.0256</td><td>3.1919</td><td>0.0002</td><td>0.0002</td><td>5.0252</td><td>4.0845</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-12</td><td>1.0890</td><td>0.0257</td><td>3.1937</td><td>0.0002</td><td>0.0002</td><td>5.0388</td><td>4.0890</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-11</td><td>1.0899</td><td>0.0257</td><td>3.1970</td><td>0.0002</td><td>0.0002</td><td>5.0540</td><td>4.0925</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-10</td><td>1.0885</td><td>0.0259</td><td>3.1957</td><td>0.0002</td><td>0.0002</td><td>5.0560</td><td>4.0870</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-07</td><td>1.0904</td><td>0.0258</td><td>3.1896</td><td>0.0002</td><td>0.0002</td><td>5.0366</td><td>4.0940</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-06</td><td>1.0890</td><td>0.0259</td><td>3.1937</td><td>0.0002</td><td>0.0002</td><td>5.0710</td><td>4.0900</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-05</td><td>1.0889</td><td>0.0260</td><td>3.1903</td><td>0.0002</td><td>0.0002</td><td>5.0556</td><td>4.0895</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-04</td><td>1.0905</td><td>0.0260</td><td>3.1928</td><td>0.0002</td><td>0.0002</td><td>5.0546</td><td>4.0955</td></tr>
+<tr class="highlight-2026" data-month="08"><td>08-03</td><td>1.0871</td><td>0.0261</td><td>3.1893</td><td>0.0002</td><td>0.0002</td><td>5.0598</td><td>4.0825</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-31</td><td>1.0867</td><td>0.0254</td><td>3.1799</td><td>0.0002</td><td>0.0002</td><td>5.0614</td><td>4.0805</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-30</td><td>1.0882</td><td>0.0250</td><td>3.1688</td><td>0.0002</td><td>0.0002</td><td>5.0150</td><td>4.0855</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-29</td><td>1.0896</td><td>0.0250</td><td>3.1655</td><td>0.0002</td><td>0.0002</td><td>4.9942</td><td>4.0905</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-28</td><td>1.0882</td><td>0.0249</td><td>3.1626</td><td>0.0002</td><td>0.0002</td><td>4.9893</td><td>4.0850</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-27</td><td>1.0889</td><td>0.0250</td><td>3.1702</td><td>0.0002</td><td>0.0002</td><td>5.0150</td><td>4.0875</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-24</td><td>1.0909</td><td>0.0250</td><td>3.1693</td><td>0.0002</td><td>0.0002</td><td>5.0162</td><td>4.0950</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-23</td><td>1.0889</td><td>0.0251</td><td>3.1674</td><td>0.0002</td><td>0.0002</td><td>5.0224</td><td>4.0875</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-22</td><td>1.0901</td><td>0.0251</td><td>3.1680</td><td>0.0002</td><td>0.0002</td><td>5.0351</td><td>4.0920</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-21</td><td>1.0891</td><td>0.0252</td><td>3.1673</td><td>0.0002</td><td>0.0002</td><td>5.0460</td><td>4.0895</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-20</td><td>1.0878</td><td>0.0252</td><td>3.1634</td><td>0.0002</td><td>0.0002</td><td>5.0554</td><td>4.0850</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-17</td><td>1.0871</td><td>0.0251</td><td>3.1642</td><td>0.0002</td><td>0.0002</td><td>5.0510</td><td>4.0825</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-16</td><td>1.0846</td><td>0.0251</td><td>3.1600</td><td>0.0002</td><td>0.0002</td><td>5.0600</td><td>4.0725</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-15</td><td>1.0823</td><td>0.0251</td><td>3.1507</td><td>0.0002</td><td>0.0002</td><td>5.0281</td><td>4.0650</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-14</td><td>1.0862</td><td>0.0251</td><td>3.1510</td><td>0.0002</td><td>0.0002</td><td>5.0068</td><td>4.0785</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-13</td><td>1.0864</td><td>0.0252</td><td>3.1530</td><td>0.0002</td><td>0.0002</td><td>5.0339</td><td>4.0790</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-10</td><td>1.0835</td><td>0.0251</td><td>3.1490</td><td>0.0002</td><td>0.0002</td><td>5.0487</td><td>4.0675</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-09</td><td>1.0857</td><td>0.0251</td><td>3.1521</td><td>0.0002</td><td>0.0002</td><td>5.0480</td><td>4.0765</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-08</td><td>1.0874</td><td>0.0251</td><td>3.1563</td><td>0.0002</td><td>0.0002</td><td>5.0470</td><td>4.0825</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-07</td><td>1.0869</td><td>0.0252</td><td>3.1586</td><td>0.0002</td><td>0.0002</td><td>5.0655</td><td>4.0815</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-06</td><td>1.0839</td><td>0.0252</td><td>3.1509</td><td>0.0002</td><td>0.0002</td><td>5.0641</td><td>4.0695</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-03</td><td>1.0840</td><td>0.0253</td><td>3.1498</td><td>0.0002</td><td>0.0002</td><td>5.0638</td><td>4.0700</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-02</td><td>1.0894</td><td>0.0252</td><td>3.1570</td><td>0.0002</td><td>0.0002</td><td>5.0544</td><td>4.0910</td></tr>
+<tr class="highlight-2026" data-month="07"><td>07-01</td><td>1.0858</td><td>0.0251</td><td>3.1504</td><td>0.0002</td><td>0.0002</td><td>5.0430</td><td>4.0795</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-30</td><td>1.0787</td><td>0.0250</td><td>3.1319</td><td>0.0002</td><td>0.0002</td><td>5.0142</td><td>4.0510</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-29</td><td>1.0854</td><td>0.0252</td><td>3.1487</td><td>0.0002</td><td>0.0002</td><td>5.0330</td><td>4.0760</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-26</td><td>1.0939</td><td>0.0254</td><td>3.1672</td><td>0.0002</td><td>0.0002</td><td>5.0688</td><td>4.1075</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-25</td><td>1.0999</td><td>0.0255</td><td>3.1827</td><td>0.0002</td><td>0.0002</td><td>5.0828</td><td>4.1295</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-24</td><td>1.1049</td><td>0.0257</td><td>3.1980</td><td>0.0002</td><td>0.0002</td><td>5.1207</td><td>4.1480</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-23</td><td>1.1024</td><td>0.0256</td><td>3.1996</td><td>0.0002</td><td>0.0002</td><td>5.1190</td><td>4.1390</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-22</td><td>1.1033</td><td>0.0256</td><td>3.2054</td><td>0.0002</td><td>0.0002</td><td>5.1263</td><td>4.1410</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-19</td><td>1.0969</td><td>0.0256</td><td>3.1915</td><td>0.0002</td><td>0.0002</td><td>5.1162</td><td>4.1170</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-18</td><td>1.0893</td><td>0.0254</td><td>3.1740</td><td>0.0002</td><td>0.0002</td><td>5.1174</td><td>4.0880</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-16</td><td>1.0809</td><td>0.0253</td><td>3.1623</td><td>0.0002</td><td>0.0002</td><td>5.1057</td><td>4.0560</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-15</td><td>1.0776</td><td>0.0253</td><td>3.1556</td><td>0.0002</td><td>0.0002</td><td>5.0897</td><td>4.0440</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-12</td><td>1.0804</td><td>0.0253</td><td>3.1569</td><td>0.0002</td><td>0.0002</td><td>5.0961</td><td>4.0560</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-11</td><td>1.0857</td><td>0.0254</td><td>3.1654</td><td>0.0002</td><td>0.0002</td><td>5.0992</td><td>4.0755</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-10</td><td>1.0826</td><td>0.0253</td><td>3.1589</td><td>0.0002</td><td>0.0002</td><td>5.0886</td><td>4.0650</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-09</td><td>1.0833</td><td>0.0254</td><td>3.1575</td><td>0.0002</td><td>0.0002</td><td>5.0965</td><td>4.0675</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-08</td><td>1.0828</td><td>0.0254</td><td>3.1516</td><td>0.0002</td><td>0.0002</td><td>5.1081</td><td>4.0655</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-05</td><td>1.0714</td><td>0.0251</td><td>3.1300</td><td>0.0002</td><td>0.0002</td><td>5.0973</td><td>4.0225</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-04</td><td>1.0646</td><td>0.0250</td><td>3.1150</td><td>0.0002</td><td>0.0002</td><td>5.0506</td><td>3.9965</td></tr>
+<tr class="highlight-2026" data-month="06"><td>06-03</td><td>1.0590</td><td>0.0249</td><td>3.1061</td><td>0.0002</td><td>0.0002</td><td>5.0454</td><td>3.9745</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-29</td><td>1.0576</td><td>0.0249</td><td>3.1093</td><td>0.0002</td><td>0.0002</td><td>5.0635</td><td>3.9690</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-28</td><td>1.0579</td><td>0.0249</td><td>3.1058</td><td>0.0002</td><td>0.0002</td><td>5.0394</td><td>3.9700</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-26</td><td>1.0540</td><td>0.0249</td><td>3.0971</td><td>0.0002</td><td>0.0001</td><td>5.0488</td><td>3.9550</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-25</td><td>1.0526</td><td>0.0249</td><td>3.0936</td><td>0.0002</td><td>0.0001</td><td>5.0486</td><td>3.9500</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-22</td><td>1.0552</td><td>0.0249</td><td>3.0979</td><td>0.0002</td><td>0.0001</td><td>5.0327</td><td>3.9600</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-21</td><td>1.0550</td><td>0.0249</td><td>3.0981</td><td>0.0002</td><td>0.0001</td><td>5.0299</td><td>3.9590</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-20</td><td>1.0610</td><td>0.0250</td><td>3.1048</td><td>0.0002</td><td>0.0002</td><td>5.0437</td><td>3.9815</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-19</td><td>1.0591</td><td>0.0250</td><td>3.1062</td><td>0.0002</td><td>0.0002</td><td>5.0614</td><td>3.9745</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-18</td><td>1.0595</td><td>0.0250</td><td>3.1027</td><td>0.0002</td><td>0.0002</td><td>5.0499</td><td>3.9760</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-15</td><td>1.0499</td><td>0.0249</td><td>3.0850</td><td>0.0002</td><td>0.0001</td><td>5.0204</td><td>3.9400</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-14</td><td>1.0466</td><td>0.0249</td><td>3.0867</td><td>0.0002</td><td>0.0001</td><td>5.0253</td><td>3.9270</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-13</td><td>1.0482</td><td>0.0249</td><td>3.0923</td><td>0.0002</td><td>0.0001</td><td>5.0413</td><td>3.9330</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-12</td><td>1.0468</td><td>0.0249</td><td>3.0918</td><td>0.0002</td><td>0.0001</td><td>5.0417</td><td>3.9275</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-11</td><td>1.0452</td><td>0.0250</td><td>3.0930</td><td>0.0002</td><td>0.0001</td><td>5.0408</td><td>3.9210</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-08</td><td>1.0447</td><td>0.0250</td><td>3.0870</td><td>0.0002</td><td>0.0001</td><td>5.0202</td><td>3.9185</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-07</td><td>1.0431</td><td>0.0250</td><td>3.0851</td><td>0.0002</td><td>0.0001</td><td>5.0228</td><td>3.9130</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-06</td><td>1.0524</td><td>0.0251</td><td>3.1021</td><td>0.0002</td><td>0.0001</td><td>5.0547</td><td>3.9490</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-05</td><td>1.0570</td><td>0.0252</td><td>3.1043</td><td>0.0002</td><td>0.0002</td><td>5.0542</td><td>3.9645</td></tr>
+<tr class="highlight-2026" data-month="05"><td>05-04</td><td>1.0553</td><td>0.0252</td><td>3.1096</td><td>0.0002</td><td>0.0001</td><td>5.0682</td><td>3.9580</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-30</td><td>1.0564</td><td>0.0247</td><td>3.0942</td><td>0.0002</td><td>0.0001</td><td>5.0098</td><td>3.9620</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-29</td><td>1.0523</td><td>0.0247</td><td>3.0923</td><td>0.0002</td><td>0.0001</td><td>5.0029</td><td>3.9470</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-28</td><td>1.0539</td><td>0.0248</td><td>3.1022</td><td>0.0002</td><td>0.0001</td><td>5.0299</td><td>3.9530</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-27</td><td>1.0562</td><td>0.0248</td><td>3.1040</td><td>0.0002</td><td>0.0001</td><td>5.0423</td><td>3.9615</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-24</td><td>1.0586</td><td>0.0248</td><td>3.1066</td><td>0.0002</td><td>0.0002</td><td>5.0499</td><td>3.9705</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-23</td><td>1.0549</td><td>0.0248</td><td>3.1024</td><td>0.0002</td><td>0.0001</td><td>5.0443</td><td>3.9565</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-22</td><td>1.0549</td><td>0.0248</td><td>3.1074</td><td>0.0002</td><td>0.0001</td><td>5.0682</td><td>3.9565</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-21</td><td>1.0529</td><td>0.0248</td><td>3.1091</td><td>0.0002</td><td>0.0001</td><td>5.0722</td><td>3.9495</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-20</td><td>1.0537</td><td>0.0249</td><td>3.1063</td><td>0.0002</td><td>0.0001</td><td>5.0502</td><td>3.9525</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-17</td><td>1.0544</td><td>0.0248</td><td>3.1074</td><td>0.0002</td><td>0.0001</td><td>5.0501</td><td>3.9555</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-16</td><td>1.0527</td><td>0.0249</td><td>3.1097</td><td>0.0002</td><td>0.0001</td><td>5.0567</td><td>3.9495</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-15</td><td>1.0522</td><td>0.0249</td><td>3.1059</td><td>0.0002</td><td>0.0001</td><td>5.0547</td><td>3.9480</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-14</td><td>1.0536</td><td>0.0248</td><td>3.1045</td><td>0.0002</td><td>0.0001</td><td>5.0495</td><td>3.9540</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-13</td><td>1.0590</td><td>0.0249</td><td>3.1130</td><td>0.0002</td><td>0.0002</td><td>5.0145</td><td>3.9740</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-10</td><td>1.0587</td><td>0.0250</td><td>3.1199</td><td>0.0002</td><td>0.0002</td><td>5.0218</td><td>3.9730</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-09</td><td>1.0622</td><td>0.0251</td><td>3.1260</td><td>0.0002</td><td>0.0002</td><td>5.0338</td><td>3.9860</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-08</td><td>1.0652</td><td>0.0252</td><td>3.1337</td><td>0.0002</td><td>0.0002</td><td>5.0553</td><td>4.0000</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-07</td><td>1.0741</td><td>0.0252</td><td>3.1371</td><td>0.0002</td><td>0.0002</td><td>5.0482</td><td>4.0330</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-06</td><td>1.0741</td><td>0.0252</td><td>3.1327</td><td>0.0002</td><td>0.0002</td><td>5.0337</td><td>4.0330</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-03</td><td>1.0747</td><td>0.0253</td><td>3.1386</td><td>0.0002</td><td>0.0002</td><td>5.0501</td><td>4.0340</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-02</td><td>1.0686</td><td>0.0253</td><td>3.1277</td><td>0.0002</td><td>0.0002</td><td>5.0564</td><td>4.0105</td></tr>
+<tr class="highlight-2026" data-month="04"><td>04-01</td><td>1.0731</td><td>0.0254</td><td>3.1347</td><td>0.0002</td><td>0.0002</td><td>5.0540</td><td>4.0270</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-31</td><td>1.0763</td><td>0.0253</td><td>3.1274</td><td>0.0002</td><td>0.0002</td><td>5.0560</td><td>4.0390</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-30</td><td>1.0697</td><td>0.0251</td><td>3.1149</td><td>0.0002</td><td>0.0002</td><td>5.0260</td><td>4.0140</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-27</td><td>1.0669</td><td>0.0251</td><td>3.1120</td><td>0.0002</td><td>0.0002</td><td>5.0343</td><td>4.0025</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-26</td><td>1.0591</td><td>0.0249</td><td>3.1003</td><td>0.0002</td><td>0.0002</td><td>5.0177</td><td>3.9735</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-25</td><td>1.0513</td><td>0.0249</td><td>3.0903</td><td>0.0002</td><td>0.0001</td><td>5.0111</td><td>3.9465</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-24</td><td>1.0487</td><td>0.0248</td><td>3.0817</td><td>0.0002</td><td>0.0001</td><td>4.9949</td><td>3.9370</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-19</td><td>1.0468</td><td>0.0246</td><td>3.0646</td><td>0.0002</td><td>0.0001</td><td>4.9618</td><td>3.9300</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-18</td><td>1.0413</td><td>0.0246</td><td>3.0628</td><td>0.0002</td><td>0.0001</td><td>4.9793</td><td>3.9100</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-17</td><td>1.0468</td><td>0.0247</td><td>3.0719</td><td>0.0002</td><td>0.0001</td><td>4.9822</td><td>3.9280</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-16</td><td>1.0484</td><td>0.0247</td><td>3.0708</td><td>0.0002</td><td>0.0001</td><td>4.9854</td><td>3.9340</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-13</td><td>1.0474</td><td>0.0247</td><td>3.0749</td><td>0.0002</td><td>0.0001</td><td>5.0067</td><td>3.9305</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-12</td><td>1.0463</td><td>0.0247</td><td>3.0789</td><td>0.0002</td><td>0.0001</td><td>5.0256</td><td>3.9265</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-11</td><td>1.0454</td><td>0.0248</td><td>3.0829</td><td>0.0002</td><td>0.0001</td><td>5.0398</td><td>3.9235</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-10</td><td>1.0501</td><td>0.0250</td><td>3.0918</td><td>0.0002</td><td>0.0001</td><td>5.0730</td><td>3.9425</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-09</td><td>1.0574</td><td>0.0250</td><td>3.0888</td><td>0.0002</td><td>0.0002</td><td>5.0761</td><td>3.9685</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-06</td><td>1.0515</td><td>0.0251</td><td>3.0847</td><td>0.0002</td><td>0.0002</td><td>5.0544</td><td>3.9465</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-05</td><td>1.0472</td><td>0.0251</td><td>3.0859</td><td>0.0002</td><td>0.0001</td><td>5.0498</td><td>3.9310</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-04</td><td>1.0514</td><td>0.0250</td><td>3.0880</td><td>0.0002</td><td>0.0002</td><td>5.0447</td><td>3.9460</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-03</td><td>1.0474</td><td>0.0250</td><td>3.0882</td><td>0.0002</td><td>0.0001</td><td>5.0449</td><td>3.9310</td></tr>
+<tr class="highlight-2026" data-month="03"><td>03-02</td><td>1.0432</td><td>0.0250</td><td>3.0857</td><td>0.0002</td><td>0.0001</td><td>5.0898</td><td>3.9130</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-27</td><td>1.0383</td><td>0.0250</td><td>3.0779</td><td>0.0002</td><td>0.0001</td><td>5.0349</td><td>3.8940</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-26</td><td>1.0353</td><td>0.0249</td><td>3.0756</td><td>0.0002</td><td>0.0001</td><td>5.0314</td><td>3.8835</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-25</td><td>1.0381</td><td>0.0250</td><td>3.0745</td><td>0.0002</td><td>0.0001</td><td>5.0349</td><td>3.8945</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-24</td><td>1.0368</td><td>0.0251</td><td>3.0708</td><td>0.0002</td><td>0.0001</td><td>5.0207</td><td>3.8895</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-23</td><td>1.0359</td><td>0.0252</td><td>3.0742</td><td>0.0002</td><td>0.0001</td><td>5.0386</td><td>3.8860</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-20</td><td>1.0409</td><td>0.0252</td><td>3.0781</td><td>0.0002</td><td>0.0001</td><td>5.0345</td><td>3.9040</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-19</td><td>1.0432</td><td>0.0253</td><td>3.0873</td><td>0.0002</td><td>0.0002</td><td>5.0631</td><td>3.9125</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-16</td><td>1.0413</td><td>0.0255</td><td>3.0920</td><td>0.0002</td><td>0.0001</td><td>5.0800</td><td>3.9050</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-13</td><td>1.0413</td><td>0.0256</td><td>3.0928</td><td>0.0002</td><td>0.0001</td><td>5.0777</td><td>3.9050</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-12</td><td>1.0431</td><td>0.0255</td><td>3.1002</td><td>0.0002</td><td>0.0001</td><td>5.0769</td><td>3.9120</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-11</td><td>1.0456</td><td>0.0255</td><td>3.1011</td><td>0.0002</td><td>0.0002</td><td>5.1068</td><td>3.9220</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-10</td><td>1.0472</td><td>0.0252</td><td>3.1017</td><td>0.0002</td><td>0.0002</td><td>5.1176</td><td>3.9275</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-09</td><td>1.0482</td><td>0.0251</td><td>3.0933</td><td>0.0002</td><td>0.0002</td><td>5.0696</td><td>3.9310</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-06</td><td>1.0561</td><td>0.0253</td><td>3.1055</td><td>0.0002</td><td>0.0002</td><td>5.0949</td><td>3.9605</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-05</td><td>1.0494</td><td>0.0251</td><td>3.0931</td><td>0.0002</td><td>0.0002</td><td>5.0653</td><td>3.9355</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-04</td><td>1.0474</td><td>0.0252</td><td>3.0922</td><td>0.0002</td><td>0.0002</td><td>5.0596</td><td>3.9280</td></tr>
+<tr class="highlight-2026" data-month="02"><td>02-03</td><td>1.0551</td><td>0.0255</td><td>3.1135</td><td>0.0002</td><td>0.0002</td><td>5.0832</td><td>3.9570</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-30</td><td>1.0497</td><td>0.0256</td><td>3.1093</td><td>0.0002</td><td>0.0002</td><td>5.1320</td><td>3.9370</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-29</td><td>1.0446</td><td>0.0256</td><td>3.1042</td><td>0.0002</td><td>0.0001</td><td>5.1166</td><td>3.9175</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-28</td><td>1.0467</td><td>0.0257</td><td>3.1122</td><td>0.0002</td><td>0.0001</td><td>5.1388</td><td>3.9250</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-27</td><td>1.0587</td><td>0.0257</td><td>3.1245</td><td>0.0002</td><td>0.0002</td><td>5.1081</td><td>3.9700</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-26</td><td>1.0607</td><td>0.0257</td><td>3.1314</td><td>0.0002</td><td>0.0002</td><td>5.1167</td><td>3.9775</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-23</td><td>1.0736</td><td>0.0254</td><td>3.1435</td><td>0.0002</td><td>0.0002</td><td>5.1004</td><td>4.0260</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-22</td><td>1.0788</td><td>0.0256</td><td>3.1502</td><td>0.0002</td><td>0.0002</td><td>5.0871</td><td>4.0455</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-21</td><td>1.0815</td><td>0.0257</td><td>3.1591</td><td>0.0002</td><td>0.0002</td><td>5.1342</td><td>4.0555</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-20</td><td>1.0808</td><td>0.0257</td><td>3.1537</td><td>0.0002</td><td>0.0002</td><td>5.0805</td><td>4.0530</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-19</td><td>1.0807</td><td>0.0257</td><td>3.1510</td><td>0.0002</td><td>0.0002</td><td>5.0758</td><td>4.0525</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-16</td><td>1.0824</td><td>0.0256</td><td>3.1505</td><td>0.0002</td><td>0.0002</td><td>5.0495</td><td>4.0590</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-15</td><td>1.0799</td><td>0.0256</td><td>3.1456</td><td>0.0002</td><td>0.0002</td><td>5.0641</td><td>4.0500</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-14</td><td>1.0827</td><td>0.0255</td><td>3.1505</td><td>0.0002</td><td>0.0002</td><td>5.0671</td><td>4.0605</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-13</td><td>1.0820</td><td>0.0257</td><td>3.1551</td><td>0.0002</td><td>0.0002</td><td>5.0875</td><td>4.0575</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-12</td><td>1.0856</td><td>0.0258</td><td>3.1688</td><td>0.0002</td><td>0.0002</td><td>5.1047</td><td>4.0710</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-09</td><td>1.0848</td><td>0.0259</td><td>3.1645</td><td>0.0002</td><td>0.0002</td><td>5.0898</td><td>4.0680</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-08</td><td>1.0826</td><td>0.0259</td><td>3.1641</td><td>0.0002</td><td>0.0002</td><td>5.0900</td><td>4.0600</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-07</td><td>1.0798</td><td>0.0259</td><td>3.1631</td><td>0.0002</td><td>0.0002</td><td>5.0908</td><td>4.0495</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-06</td><td>1.0832</td><td>0.0260</td><td>3.1663</td><td>0.0002</td><td>0.0002</td><td>5.1297</td><td>4.0625</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-05</td><td>1.0832</td><td>0.0259</td><td>3.1544</td><td>0.0002</td><td>0.0002</td><td>5.1233</td><td>4.0625</td></tr>
+<tr class="highlight-2026" data-month="01"><td>01-02</td><td>1.0821</td><td>0.0259</td><td>3.1591</td><td>0.0002</td><td>0.0002</td><td>5.1267</td><td>4.0580</td></tr>
       </tbody>
     </table>
   </div>
+  <script src="filter.js"></script>
 </body>
 </html>
