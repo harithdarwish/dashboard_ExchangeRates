@@ -238,6 +238,8 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
         "#a855f7",
         "#ec4899",
         "#14b8a6",
+        "#f43f5e",
+        "#84cc16",
     ]
 
     raw_series = {}
@@ -449,7 +451,7 @@ if temp_bnm_data is not None:
     print(working_df.tail(2))
 
     # --- STEP 5: BUILD A CLEAN TABLE (FILTER RATE TYPE, DATE >= 2026-01-01 & SELECT COLUMNS) ---
-    target_cols = ["date", "SAR", "JPY", "SGD", "IDR", "VND", "CHF", "USD"]
+    target_cols = ["date", "SGD", "THB", "IDR", "VND", "JPY", "KRW", "CNY", "SAR"]
     available_cols = [c for c in target_cols if c in working_df.columns]
 
     # Filter to 'middle' rate and dates from 2026-01-01 onward
