@@ -1,5 +1,6 @@
 from datetime import datetime
 from html import escape
+import json
 from pathlib import Path
 import pprint
 import shutil
@@ -97,6 +98,26 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
       background: #0f172a;
       color: #e2e8f0;
     }}
+    .nav {{
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }}
+    .nav a {{
+      background: #1e293b;
+      color: #e2e8f0;
+      text-decoration: none;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }}
+    .nav a.active {{
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      font-weight: bold;
+    }}
     h1 {{
       font-size: 1.4rem;
       margin-bottom: 6px;
@@ -177,6 +198,10 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
   </style>
 </head>
 <body data-updated="{escape(generated_myt)}">
+  <div class="nav">
+    <a href="index.html" class="active">Table View</a>
+    <a href="chart.html">Line Chart</a>
+  </div>
   <h1>BNM Exchange Rates (Middle Rate — {escape(start_date)} Onward)</h1>
   <div class="meta" id="metaInfo">Rows shown: {len(df_2026)} | Updated: {escape(generated_myt)}</div>
   <div class="table-wrap">
@@ -192,6 +217,204 @@ def build_html_table(df_2026: pd.DataFrame, start_date: str) -> str:
     </table>
   </div>
   <script src="filter.js"></script>
+</body>
+</html>
+"""
+
+
+def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
+    generated_myt = datetime.now(ZoneInfo("Asia/Kuala_Lumpur")).strftime(
+        "%Y-%m-%d %H:%M:%S MYT"
+    )
+    chrono_df = df_2026.iloc[::-1].reset_index(drop=True)
+    labels = chrono_df["date"].astype(str).tolist()
+    currency_cols = [c for c in chrono_df.columns if c != "date"]
+
+    palette = [
+        "#38bdf8",
+        "#f97316",
+        "#22c55e",
+        "#eab308",
+        "#a855f7",
+        "#ec4899",
+        "#14b8a6",
+    ]
+
+    raw_series = {}
+    indexed_series = {}
+    for col in currency_cols:
+        vals = [None if pd.isna(v) else round(float(v), 4) for v in chrono_df[col]]
+        raw_series[col] = vals
+        first_valid = next((v for v in vals if v is not None and v != 0), None)
+        if first_valid is not None:
+            indexed_series[col] = [
+                None if v is None else round((v / first_valid) * 100, 2) for v in vals
+            ]
+        else:
+            indexed_series[col] = vals
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNM Exchange Rates Chart ({escape(start_date)} Onward)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {{
+      font-family: Arial, sans-serif;
+      margin: 24px;
+      background: #0f172a;
+      color: #e2e8f0;
+    }}
+    .nav {{
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }}
+    .nav a {{
+      background: #1e293b;
+      color: #e2e8f0;
+      text-decoration: none;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }}
+    .nav a.active {{
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      font-weight: bold;
+    }}
+    h1 {{
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }}
+    .meta {{
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }}
+    .controls {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }}
+    .mode-btn {{
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }}
+    .mode-btn.active {{
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      font-weight: bold;
+    }}
+    .chart-card {{
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 16px;
+    }}
+    .chart-box {{
+      position: relative;
+      height: 440px;
+      width: 100%;
+    }}
+    @media (max-width: 600px) {{
+      body {{
+        margin: 12px;
+      }}
+      h1 {{
+        font-size: 1.15rem;
+      }}
+      .chart-box {{
+        height: 320px;
+      }}
+    }}
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">Table View</a>
+    <a href="chart.html" class="active">Line Chart</a>
+  </div>
+  <h1>BNM Exchange Rates — Time Series ({escape(start_date)} Onward)</h1>
+  <div class="meta">Points: {len(labels)} | Updated: {escape(generated_myt)} (Click legend items to hide/show currencies)</div>
+  <div class="controls">
+    <button type="button" class="mode-btn active" id="btnIndexed" onclick="setMode('indexed')">Normalized Trend (Base = 100)</button>
+    <button type="button" class="mode-btn" id="btnRaw" onclick="setMode('raw')">Actual MYR Rate</button>
+  </div>
+  <div class="chart-card">
+    <div class="chart-box">
+      <canvas id="ratesChart"></canvas>
+    </div>
+  </div>
+  <script>
+    const labels = {json.dumps(labels)};
+    const currencyCols = {json.dumps(currency_cols)};
+    const palette = {json.dumps(palette)};
+    const rawSeries = {json.dumps(raw_series)};
+    const indexedSeries = {json.dumps(indexed_series)};
+
+    function buildDatasets(mode) {{
+      const source = mode === "raw" ? rawSeries : indexedSeries;
+      return currencyCols.map((col, idx) => ({{
+        label: col,
+        data: source[col],
+        borderColor: palette[idx % palette.length],
+        backgroundColor: palette[idx % palette.length],
+        borderWidth: 2,
+        pointRadius: 1.5,
+        pointHoverRadius: 5,
+        tension: 0.2,
+        fill: false
+      }}));
+    }}
+
+    const ctx = document.getElementById("ratesChart").getContext("2d");
+    const chart = new Chart(ctx, {{
+      type: "line",
+      data: {{
+        labels,
+        datasets: buildDatasets("indexed")
+      }},
+      options: {{
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {{ mode: "index", intersect: false }},
+        plugins: {{
+          legend: {{
+            labels: {{ color: "#e2e8f0" }}
+          }}
+        }},
+        scales: {{
+          x: {{
+            ticks: {{ color: "#94a3b8", maxTicksLimit: 14 }},
+            grid: {{ color: "#334155" }}
+          }},
+          y: {{
+            ticks: {{ color: "#94a3b8" }},
+            grid: {{ color: "#334155" }}
+          }}
+        }}
+      }}
+    }});
+
+    function setMode(mode) {{
+      chart.data.datasets = buildDatasets(mode);
+      chart.update();
+      document.getElementById("btnIndexed").classList.toggle("active", mode === "indexed");
+      document.getElementById("btnRaw").classList.toggle("active", mode === "raw");
+    }}
+  </script>
 </body>
 </html>
 """
@@ -266,6 +489,5 @@ if temp_bnm_data is not None:
     Path("chart.html").write_text(chart_html_output, encoding="utf-8")
     print("\n--- STEP 8: GRAPH HTML EXPORT COMPLETE ---")
     print("Wrote site/chart.html and chart.html")
-
 else:
     print("Error: Could not load BNM dataset.")
