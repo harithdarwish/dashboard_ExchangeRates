@@ -254,7 +254,18 @@ if temp_bnm_data is not None:
     if js_src.exists():
         shutil.copy2(js_src, Path("site/filter.js"))
 
-    print("\n--- STEP 6: HTML EXPORT COMPLETE ---")
+    print("\n--- STEP 6: HTML TABLE EXPORT COMPLETE ---")
     print("Wrote site/index.html, index.html, and site/filter.js")
+
+    # --- STEP 7: BUILD TIME SERIES GRAPH ---
+    chart_html_output = build_html_chart(filtered_df, START_DATE)
+    print("\n--- STEP 7: GRAPH BUILD COMPLETE ---")
+
+    # --- STEP 8: EXPORT STANDALONE GRAPH TO HTML ---
+    Path("site/chart.html").write_text(chart_html_output, encoding="utf-8")
+    Path("chart.html").write_text(chart_html_output, encoding="utf-8")
+    print("\n--- STEP 8: GRAPH HTML EXPORT COMPLETE ---")
+    print("Wrote site/chart.html and chart.html")
+
 else:
     print("Error: Could not load BNM dataset.")
