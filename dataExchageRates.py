@@ -136,24 +136,33 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     ranked_down = sorted([x for x in ranked if x[1] < 0], key=lambda x: x[1])  # most negative first
     ranked_flat = [x for x in ranked if x[1] == 0]
 
-    def fmt_list(items):
-        return ", ".join(f"{c} ({'+' if p >= 0 else ''}{p:.2f}%)" for c, p in items)
+    def fmt_list_html(items):
+        out = []
+        for c, p in items:
+            cls = "up" if p > 0 else ("down" if p < 0 else "")
+            sign = "+" if p >= 0 else ""
+            pct_html = f'<span class="{cls}">{sign}{p:.2f}%</span>' if cls else f"{sign}{p:.2f}%"
+            out.append(f"{escape(c)} ({pct_html})")
+        return ", ".join(out)
 
     parts = []
     if ranked_up:
-        parts.append(f"Costlier in MYR (up vs. start): {fmt_list(ranked_up)}.")
+        parts.append(f"Costlier in MYR (up vs. start): {fmt_list_html(ranked_up)}.")
     if ranked_down:
-        parts.append(f"Cheaper/softer in MYR (down vs. start): {fmt_list(ranked_down)}.")
+        parts.append(f"Cheaper/softer in MYR (down vs. start): {fmt_list_html(ranked_down)}.")
     if ranked_flat:
-        parts.append(f"Unchanged: {', '.join(c for c, _ in ranked_flat)}.")
+        parts.append(f"Unchanged: {', '.join(escape(c) for c, _ in ranked_flat)}.")
     if not parts:
         parts.append("Not enough data to compute a 2026 trend.")
     movers = sorted(ranked, key=lambda x: abs(x[1]), reverse=True)
     if movers:
         top = movers[0]
         direction = "up" if top[1] > 0 else ("down" if top[1] < 0 else "flat")
-        parts.append(f"Largest move so far: {top[0]} ({'+' if top[1] >= 0 else ''}{top[1]:.2f}%, {direction}).")
-    conclusion_text = " ".join(parts)
+        cls = "up" if top[1] > 0 else ("down" if top[1] < 0 else "")
+        sign = "+" if top[1] >= 0 else ""
+        pct_html = f'<span class="{cls}">{sign}{top[1]:.2f}%</span>' if cls else f"{sign}{top[1]:.2f}%"
+        parts.append(f"Largest move so far: {escape(top[0])} ({pct_html}, {direction}).")
+    conclusion_html = " ".join(parts)
 
     country_names = {
         "THB": "Thailand",
@@ -304,7 +313,7 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     </div>
     <div class="card">
       <h2 class="section-title">Conclusion</h2>
-      <p class="conclusion">{escape(conclusion_text)}</p>
+      <p class="conclusion">{conclusion_html}</p>
     </div>
   </section>
 
