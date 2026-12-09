@@ -175,31 +175,31 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
         "SAR": "Saudi Arabia",
     }
 
-    def natural_list(names: list[str]) -> str:
-        if not names:
+    def natural_list_html(items_html: list[str]) -> str:
+        if not items_html:
             return ""
-        if len(names) == 1:
-            return names[0]
-        if len(names) == 2:
-            return f"{names[0]} and {names[1]}"
-        return ", ".join(names[:-1]) + f", and {names[-1]}"
+        if len(items_html) == 1:
+            return items_html[0]
+        if len(items_html) == 2:
+            return f"{items_html[0]} and {items_html[1]}"
+        return ", ".join(items_html[:-1]) + f", and {items_html[-1]}"
 
     negatives = [(c, p) for c, p in ranked if p < 0]  # already sorted most negative first
     if not negatives:
-        takeaway_text = (
-            "2026 Travel Takeaway: No tracked Asian currency is down versus its first available 2026 rate yet, "
+        takeaway_html = (
+            "No tracked Asian currency is down versus its first available 2026 rate yet, "
             "so there’s no clear MYR-stretching discount based on year-to-date moves right now."
         )
     else:
-        dest_names = [country_names.get(c, c) for c, _ in negatives]
-        places = natural_list(dest_names)
-        if len(dest_names) == 1:
-            takeaway_text = (
+        dest_names_html = [f'<span class="down">{escape(country_names.get(c, c))}</span>' for c, _ in negatives]
+        places = natural_list_html(dest_names_html)
+        if len(dest_names_html) == 1:
+            takeaway_html = (
                 f"Check flights and hotels for {places} first—your Ringgit stretches further there in 2026, "
                 f"so it's a great place to price out before locking in a trip."
             )
         else:
-            takeaway_text = (
+            takeaway_html = (
                 f"Check flights and hotels for {places} first—your Ringgit stretches further there in 2026, "
                 f"so they're great places to price out before locking in a trip."
             )
@@ -309,7 +309,7 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     </div>
     <div class="card">
       <h2 class="section-title">2026 Travel Takeaway</h2>
-      <p class="conclusion">{escape(takeaway_text)}</p>
+      <p class="conclusion">{takeaway_html}</p>
     </div>
     <div class="card">
       <h2 class="section-title">Conclusion</h2>
