@@ -38,6 +38,25 @@
     .pct { font-size: 0.85rem; font-weight: bold; }
     .mini-meta { color: #94a3b8; font-size: 0.75rem; margin-bottom: 8px; line-height: 1.4; }
     .mini-box { position: relative; height: 220px; width: 100%; }
+    .fx-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .fx-tile { background: #111827; border: 1px solid #334155; border-radius: 8px; padding: 14px 10px; min-width: 0; text-align: center; }
+    .fx-head { color: #94a3b8; font-size: 0.8rem; margin-bottom: 8px; letter-spacing: 0.02em; }
+    .fx-val { font-size: 1.7rem; font-weight: 700; line-height: 1.1; word-break: break-word; }
+    .fx-val .fx-code { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-left: 4px; }
+    .fx-sub { margin-top: 8px; font-size: 0.75rem; color: #94a3b8; }
+    .fx-sub2 { margin-top: 4px; font-size: 0.78rem; color: #cbd5e1; }
+    .fx-val.up { color: #f87171; }
+    .fx-val.down { color: #4ade80; }
+    .fx-val.flat { color: #fbbf24; }
+    .fx-usd { grid-column: 5; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+    @media (max-width: 1100px) {
+      .fx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .fx-usd { grid-column: 1 / -1; grid-row: auto; min-height: 140px; }
+    }
+    @media (max-width: 700px) {
+      .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fx-val { font-size: 1.4rem; }
+    }
     @media (max-width: 600px) {
       body { margin: 12px; }
       h1 { font-size: 1.15rem; }
@@ -47,9 +66,9 @@
     }
   </style>
 </head>
-<body data-updated="2026-12-10 13:37:30 MYT">
+<body data-updated="2026-12-10 13:56:18 MYT">
   <h1>BNM Exchange Rates Dashboard (Middle Rate — 2026-01-01 Onward)</h1>
-  <div class="meta">Updated: 2026-12-10 13:37:30 MYT | Latest: 12-10 | Start: 01-02</div>
+  <div class="meta">Updated: 2026-12-10 13:56:18 MYT | Latest: 12-10 | Start: 01-02</div>
 
   <div class="view-nav">
     <button type="button" class="view-btn " data-view="summary" onclick="showView('summary')">Summary</button>
@@ -61,6 +80,55 @@
     <div class="card">
       <h2 class="section-title">2026 Travel Takeaway</h2>
       <p class="conclusion">Check flights and hotels first in <span class="down">Thailand</span>, <span class="down">Japan</span>. MYR gives us more value overall in 2026, so they're great places to price out today for a trip.</p>
+      <div class="meta" style="margin: 14px 0 0;">What 100 MYR converts to today (latest available 2026 middle rate)</div>
+      <div class="fx-grid">
+      <div class="fx-tile">
+        <div class="fx-head">SGD</div>
+        <div class="fx-val up">31.29 <span class="fx-code">SGD</span></div>
+        <div class="fx-sub">+1.16% YTD</div>
+      </div>
+      <div class="fx-tile">
+        <div class="fx-head">THB</div>
+        <div class="fx-val down">823.72 <span class="fx-code">THB</span></div>
+        <div class="fx-sub">-5.38% YTD</div>
+      </div>
+      <div class="fx-tile">
+        <div class="fx-head">IDR</div>
+        <div class="fx-val flat">500,000.00 <span class="fx-code">IDR</span></div>
+        <div class="fx-sub">+0.00% YTD</div>
+      </div>
+      <div class="fx-tile">
+        <div class="fx-head">VND</div>
+        <div class="fx-val flat">500,000.00 <span class="fx-code">VND</span></div>
+        <div class="fx-sub">+0.00% YTD</div>
+      </div>
+      <div class="fx-tile">
+        <div class="fx-head">JPY</div>
+        <div class="fx-val down">3,906.25 <span class="fx-code">JPY</span></div>
+        <div class="fx-sub">-1.16% YTD</div>
+      </div>
+      <div class="fx-tile">
+        <div class="fx-head">KRW</div>
+        <div class="fx-val up">32,258.06 <span class="fx-code">KRW</span></div>
+        <div class="fx-sub">+10.71% YTD</div>
+      </div>
+      <div class="fx-tile">
+        <div class="fx-head">CNY</div>
+        <div class="fx-val up">161.71 <span class="fx-code">CNY</span></div>
+        <div class="fx-sub">+6.58% YTD</div>
+      </div>
+      <div class="fx-tile">
+        <div class="fx-head">SAR</div>
+        <div class="fx-val up">90.97 <span class="fx-code">SAR</span></div>
+        <div class="fx-sub">+1.59% YTD</div>
+      </div>
+      <div class="fx-tile fx-usd">
+        <div class="fx-head">USD</div>
+        <div class="fx-val flat">24.23 <span class="fx-code">USD</span></div>
+        <div class="fx-sub">100 MYR today</div>
+        <div class="fx-sub2">1 USD = 4.1275 MYR</div>
+      </div>
+      </div>
     </div>
     <div class="card">
       <h2 class="section-title">2026 Summary (vs. first available 2026 rate)</h2>
@@ -160,7 +228,7 @@
   </section>
 
   <section id="view-table" class="view-section hidden">
-    <div class="meta" id="metaInfo">Rows shown: 231 | Updated: 2026-12-10 13:37:30 MYT</div>
+    <div class="meta" id="metaInfo">Rows shown: 231 | Updated: 2026-12-10 13:56:18 MYT</div>
     <div class="table-wrap">
       <table class="bnm-table" id="bnmTable">
         <thead>

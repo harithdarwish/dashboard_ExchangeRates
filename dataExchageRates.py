@@ -22,7 +22,7 @@ def test_connection(url: str) -> pd.DataFrame | None:
         return None
 
 
-def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: str = "summary") -> str:
+def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: str = "summary", usd_series: pd.Series | None = None) -> str:
     generated_myt = datetime.now(ZoneInfo("Asia/Kuala_Lumpur")).strftime(
         "%Y-%m-%d %H:%M:%S MYT"
     )
@@ -130,7 +130,7 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
         )
     summary_rows_html = "\n          ".join(summary_rows)
 
-    # --- travel takeaway (dynamic, from live calculated values) ---
+    # --- travel takeaway (dynamic, from live calculated values; Asian currencies only) ---
     ranked = [(c, summaries[c]["pct"]) for c in currency_cols if summaries.get(c, {}).get("start") is not None]
     negatives = sorted([(c, p) for c, p in ranked if p < 0], key=lambda x: x[1])  # most negative first
 
@@ -157,6 +157,51 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
             f"Check flights and hotels first in {places}. MYR gives us more value overall in 2026, "
             f"so they're great places to price out today for a trip."
         )
+
+    # --- 100 MYR converter tiles (Asian) + USD benchmark (separate, not in charts/table/takeaway) ---
+    # BNM rates in this dataset are MYR per 1 foreign currency unit (no per-100 scaling needed).
+    unit_multiplier = {
+        "SGD": 1, "THB": 1, "IDR": 1, "VND": 1, "JPY": 1, "KRW": 1, "CNY": 1, "SAR": 1, "USD": 1
+    }
+    tile_order = ["SGD", "THB", "IDR", "VND", "JPY", "KRW", "CNY", "SAR"]
+    tiles_html = []
+    for col in tile_order:
+        s = summaries.get(col)
+        if not s or s["latest"] is None or s["latest"] == 0:
+            converted_str = "-"
+            pct_class = "flat"
+            pct_label = "n/a"
+        else:
+            converted = 100.0 / (s["latest"] * unit_multiplier.get(col, 1))
+            converted_str = f"{converted:,.2f}"
+            pct = s["pct"]
+            pct_class = "down" if pct < 0 else ("up" if pct > 0 else "flat")
+            pct_label = f"{'+' if pct >= 0 else ''}{pct:.2f}% YTD"
+        tiles_html.append(
+            f"""<div class="fx-tile">
+        <div class="fx-head">{escape(col)}</div>
+        <div class="fx-val {pct_class}">{converted_str} <span class="fx-code">{escape(col)}</span></div>
+        <div class="fx-sub">{pct_label}</div>
+      </div>"""
+        )
+    fx_tiles_html = "\n      ".join(tiles_html)
+
+    usd_card_html = """<div class="fx-tile fx-usd">
+        <div class="fx-head">USD Benchmark</div>
+        <div class="fx-val flat">- <span class="fx-code">USD</span></div>
+        <div class="fx-sub">USD not available in dataset</div>
+      </div>"""
+    if usd_series is not None and not usd_series.dropna().empty:
+        usd_vals = [float(v) for v in usd_series.dropna().tolist() if float(v) != 0]
+        if usd_vals:
+            usd_latest = usd_vals[-1]
+            usd_100 = 100.0 / (usd_latest * unit_multiplier.get("USD", 1))
+            usd_card_html = f"""<div class="fx-tile fx-usd">
+        <div class="fx-head">USD</div>
+        <div class="fx-val flat">{usd_100:,.2f} <span class="fx-code">USD</span></div>
+        <div class="fx-sub">100 MYR today</div>
+        <div class="fx-sub2">1 USD = {usd_latest:.4f} MYR</div>
+      </div>"""
 
     # --- per-currency chart cards ---
     grid_cards_html = []
@@ -228,6 +273,25 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     .pct {{ font-size: 0.85rem; font-weight: bold; }}
     .mini-meta {{ color: #94a3b8; font-size: 0.75rem; margin-bottom: 8px; line-height: 1.4; }}
     .mini-box {{ position: relative; height: 220px; width: 100%; }}
+    .fx-grid {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }}
+    .fx-tile {{ background: #111827; border: 1px solid #334155; border-radius: 8px; padding: 14px 10px; min-width: 0; text-align: center; }}
+    .fx-head {{ color: #94a3b8; font-size: 0.8rem; margin-bottom: 8px; letter-spacing: 0.02em; }}
+    .fx-val {{ font-size: 1.7rem; font-weight: 700; line-height: 1.1; word-break: break-word; }}
+    .fx-val .fx-code {{ font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-left: 4px; }}
+    .fx-sub {{ margin-top: 8px; font-size: 0.75rem; color: #94a3b8; }}
+    .fx-sub2 {{ margin-top: 4px; font-size: 0.78rem; color: #cbd5e1; }}
+    .fx-val.up {{ color: #f87171; }}
+    .fx-val.down {{ color: #4ade80; }}
+    .fx-val.flat {{ color: #fbbf24; }}
+    .fx-usd {{ grid-column: 5; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; min-height: 100%; }}
+    @media (max-width: 1100px) {{
+      .fx-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }}
+      .fx-usd {{ grid-column: 1 / -1; grid-row: auto; min-height: 140px; }}
+    }}
+    @media (max-width: 700px) {{
+      .fx-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+      .fx-val {{ font-size: 1.4rem; }}
+    }}
     @media (max-width: 600px) {{
       body {{ margin: 12px; }}
       h1 {{ font-size: 1.15rem; }}
@@ -251,6 +315,11 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     <div class="card">
       <h2 class="section-title">2026 Travel Takeaway</h2>
       <p class="conclusion">{takeaway_html}</p>
+      <div class="meta" style="margin: 14px 0 0;">What 100 MYR converts to today (latest available 2026 middle rate)</div>
+      <div class="fx-grid">
+      {fx_tiles_html}
+      {usd_card_html}
+      </div>
     </div>
     <div class="card">
       <h2 class="section-title">2026 Summary (vs. first available 2026 rate)</h2>
@@ -381,7 +450,7 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
 """
 
 
-def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
+def build_html_chart(df_2026: pd.DataFrame, start_date: str, usd_series: pd.Series | None = None) -> str:
     palette = [
         "#38bdf8",
         "#f97316",
@@ -394,7 +463,7 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str) -> str:
         "#84cc16",
     ]
     _ = palette  # ensures >=8 distinct colors available for chart rendering
-    return build_dashboard_html(df_2026, start_date, default_view="chart")
+    return build_dashboard_html(df_2026, start_date, default_view="chart", usd_series=usd_series)
 
 
 # --- STEP 3: GET TO KNOW THE DATA (COLUMNS & LATEST ROW) ---
@@ -444,9 +513,19 @@ if temp_bnm_data is not None:
     )
     print(filtered_df.head(10).to_string(index=False))
 
+    # USD series for Summary benchmark only (not included in charts/table/takeaway)
+    usd_series = None
+    if "USD" in working_df.columns:
+        usd_df = working_df[
+            (working_df["rate_type"] == "middle")
+            & (working_df["date"] >= pd.Timestamp(START_DATE))
+        ][["date", "USD"]].copy()
+        usd_df = usd_df.sort_values("date").reset_index(drop=True)
+        usd_series = usd_df["USD"]
+
     # --- STEP 6: EXPORT STANDALONE HTML (DASHBOARD: SUMMARY FIRST) ---
     Path("site").mkdir(exist_ok=True)
-    index_html_output = build_dashboard_html(filtered_df, START_DATE, default_view="summary")
+    index_html_output = build_dashboard_html(filtered_df, START_DATE, default_view="summary", usd_series=usd_series)
     Path("site/index.html").write_text(index_html_output, encoding="utf-8")
     Path("index.html").write_text(index_html_output, encoding="utf-8")
 
@@ -458,7 +537,7 @@ if temp_bnm_data is not None:
     print("Wrote site/index.html, index.html, and site/filter.js (Summary view default)")
 
     # --- STEP 7: BUILD TIME SERIES GRAPH PAGE (CHART VIEW DEFAULT) ---
-    chart_html_output = build_dashboard_html(filtered_df, START_DATE, default_view="chart")
+    chart_html_output = build_dashboard_html(filtered_df, START_DATE, default_view="chart", usd_series=usd_series)
     print("\n--- STEP 7: GRAPH BUILD COMPLETE ---")
 
     # --- STEP 8: EXPORT STANDALONE GRAPH TO HTML ---
