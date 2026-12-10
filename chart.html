@@ -48,7 +48,9 @@
     .fx-val.up { color: #f87171; }
     .fx-val.down { color: #4ade80; }
     .fx-val.flat { color: #fbbf24; }
-    .fx-usd { grid-column: 5; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+    .fx-usd { grid-column: 5; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 100%; padding: 22px 14px; background: #121b2a; border-color: #3b4a63; }
+    .fx-usd .fx-val { color: #e6edf3; font-size: 2rem; }
+    .fx-usd .fx-sub { margin-top: 2px; color: #9fb0c7; font-size: 0.82rem; }
     @media (max-width: 1100px) {
       .fx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .fx-usd { grid-column: 1 / -1; grid-row: auto; min-height: 140px; }
@@ -66,9 +68,9 @@
     }
   </style>
 </head>
-<body data-updated="2026-12-10 13:56:18 MYT">
+<body data-updated="2026-12-10 14:02:28 MYT">
   <h1>BNM Exchange Rates Dashboard (Middle Rate — 2026-01-01 Onward)</h1>
-  <div class="meta">Updated: 2026-12-10 13:56:18 MYT | Latest: 12-10 | Start: 01-02</div>
+  <div class="meta">Updated: 2026-12-10 14:02:28 MYT | Latest: 12-10 | Start: 01-02</div>
 
   <div class="view-nav">
     <button type="button" class="view-btn " data-view="summary" onclick="showView('summary')">Summary</button>
@@ -124,9 +126,8 @@
       </div>
       <div class="fx-tile fx-usd">
         <div class="fx-head">USD</div>
-        <div class="fx-val flat">24.23 <span class="fx-code">USD</span></div>
-        <div class="fx-sub">100 MYR today</div>
-        <div class="fx-sub2">1 USD = 4.1275 MYR</div>
+        <div class="fx-val">24.23 <span class="fx-code">USD</span></div>
+        <div class="fx-sub">1 USD = 4.1275 MYR</div>
       </div>
       </div>
     </div>
@@ -228,7 +229,7 @@
   </section>
 
   <section id="view-table" class="view-section hidden">
-    <div class="meta" id="metaInfo">Rows shown: 231 | Updated: 2026-12-10 13:56:18 MYT</div>
+    <div class="meta" id="metaInfo">Rows shown: 231 | Updated: 2026-12-10 14:02:28 MYT</div>
     <div class="table-wrap">
       <table class="bnm-table" id="bnmTable">
         <thead>

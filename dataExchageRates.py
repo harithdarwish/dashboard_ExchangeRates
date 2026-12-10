@@ -187,9 +187,9 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     fx_tiles_html = "\n      ".join(tiles_html)
 
     usd_card_html = """<div class="fx-tile fx-usd">
-        <div class="fx-head">USD Benchmark</div>
-        <div class="fx-val flat">- <span class="fx-code">USD</span></div>
-        <div class="fx-sub">USD not available in dataset</div>
+        <div class="fx-head">USD</div>
+        <div class="fx-val">- <span class="fx-code">USD</span></div>
+        <div class="fx-sub">USD not available</div>
       </div>"""
     if usd_series is not None and not usd_series.dropna().empty:
         usd_vals = [float(v) for v in usd_series.dropna().tolist() if float(v) != 0]
@@ -198,9 +198,8 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
             usd_100 = 100.0 / (usd_latest * unit_multiplier.get("USD", 1))
             usd_card_html = f"""<div class="fx-tile fx-usd">
         <div class="fx-head">USD</div>
-        <div class="fx-val flat">{usd_100:,.2f} <span class="fx-code">USD</span></div>
-        <div class="fx-sub">100 MYR today</div>
-        <div class="fx-sub2">1 USD = {usd_latest:.4f} MYR</div>
+        <div class="fx-val">{usd_100:,.2f} <span class="fx-code">USD</span></div>
+        <div class="fx-sub">1 USD = {usd_latest:.4f} MYR</div>
       </div>"""
 
     # --- per-currency chart cards ---
@@ -283,7 +282,9 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     .fx-val.up {{ color: #f87171; }}
     .fx-val.down {{ color: #4ade80; }}
     .fx-val.flat {{ color: #fbbf24; }}
-    .fx-usd {{ grid-column: 5; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; min-height: 100%; }}
+    .fx-usd {{ grid-column: 5; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 100%; padding: 22px 14px; background: #121b2a; border-color: #3b4a63; }}
+    .fx-usd .fx-val {{ color: #e6edf3; font-size: 2rem; }}
+    .fx-usd .fx-sub {{ margin-top: 2px; color: #9fb0c7; font-size: 0.82rem; }}
     @media (max-width: 1100px) {{
       .fx-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }}
       .fx-usd {{ grid-column: 1 / -1; grid-row: auto; min-height: 140px; }}
