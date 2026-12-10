@@ -180,7 +180,7 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
         tiles_html.append(
             f"""<div class="fx-tile">
         <div class="fx-head">{escape(col)}</div>
-        <div class="fx-val {pct_class}">{converted_str}</div>
+        <div class="fx-val">{converted_str}</div>
         <div class="fx-sub">{pct_label}</div>
       </div>"""
         )
@@ -237,15 +237,16 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BNM Exchange Rates Dashboard ({escape(start_date)} Onward)</title>
+  <title>MYR Exchange Rates : Middle Rate - Jan 2026 onward</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body {{ font-family: Arial, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }}
     h1 {{ font-size: 1.4rem; margin-bottom: 6px; }}
     .meta {{ color: #94a3b8; font-size: 0.9rem; margin-bottom: 14px; }}
     .view-nav {{ display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }}
-    .view-btn {{ background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 8px 14px; font-size: 0.88rem; cursor: pointer; }}
+    .view-btn {{ background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 8px 14px; font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }}
     .view-btn.active {{ background: #0284c7; border-color: #0284c7; color: #ffffff; font-weight: bold; }}
+    .view-link {{ color: #cbd5e1; }}
     .view-section {{ margin-top: 8px; }}
     .hidden {{ display: none; }}
     .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin-bottom: 16px; }}
@@ -275,7 +276,7 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     .fx-grid {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }}
     .fx-tile {{ background: #111827; border: 1px solid #334155; border-radius: 8px; padding: 14px 10px; min-width: 0; text-align: center; }}
     .fx-head {{ color: #94a3b8; font-size: 0.8rem; margin-bottom: 8px; letter-spacing: 0.02em; }}
-    .fx-val {{ font-size: 1.7rem; font-weight: 700; line-height: 1.1; word-break: break-word; }}
+    .fx-val {{ font-size: 1.7rem; font-weight: 700; line-height: 1.1; word-break: break-word; color: #f8fafc; }}
     .fx-val .fx-code {{ font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-left: 4px; }}
     .fx-sub {{ margin-top: 8px; font-size: 0.75rem; color: #94a3b8; }}
     .fx-sub2 {{ margin-top: 4px; font-size: 0.78rem; color: #cbd5e1; }}
@@ -283,7 +284,7 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
     .fx-val.down {{ color: #4ade80; }}
     .fx-val.flat {{ color: #fbbf24; }}
     .fx-usd {{ grid-column: 5; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; align-self: stretch; gap: 8px; min-height: 0; height: 100%; padding: 20px 16px; box-sizing: border-box; background: #121b2a; border-color: #3b4a63; }}
-    .fx-usd .fx-val {{ color: #e6edf3; font-size: 2rem; }}
+    .fx-usd .fx-val {{ color: #f8fafc; font-size: 2rem; }}
     .fx-usd .fx-sub {{ margin-top: 0; color: #9fb0c7; font-size: 0.82rem; }}
     @media (max-width: 1100px) {{
       .fx-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }}
@@ -303,13 +304,14 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
   </style>
 </head>
 <body data-updated="{escape(generated_myt)}">
-  <h1>BNM Exchange Rates Dashboard (Middle Rate — {escape(start_date)} Onward)</h1>
+  <h1>MYR Exchange Rates : Middle Rate - Jan 2026 onward</h1>
   <div class="meta">Updated: {escape(generated_myt)} | Latest: {escape(latest_label)} | Start: {escape(start_label)}</div>
 
   <div class="view-nav">
     <button type="button" class="view-btn {summary_active}" data-view="summary" onclick="showView('summary')">Summary</button>
     <button type="button" class="view-btn {chart_active}" data-view="chart" onclick="showView('chart')">Line Chart</button>
     <button type="button" class="view-btn {table_active}" data-view="table" onclick="showView('table')">Table View</button>
+    <a class="view-btn view-link" href="https://data.bnm.gov.my/data-catalogue/exchangerates_daily_0900" target="_blank" rel="noopener noreferrer">Source</a>
   </div>
 
   <section id="view-summary" class="view-section{summary_show}">
