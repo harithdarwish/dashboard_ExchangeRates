@@ -48,12 +48,12 @@
     .fx-val.up { color: #f87171; }
     .fx-val.down { color: #4ade80; }
     .fx-val.flat { color: #fbbf24; }
-    .fx-usd { grid-column: 5; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 100%; padding: 22px 14px; background: #121b2a; border-color: #3b4a63; }
+    .fx-usd { grid-column: 5; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; align-self: stretch; gap: 8px; min-height: 0; height: 100%; padding: 20px 16px; box-sizing: border-box; background: #121b2a; border-color: #3b4a63; }
     .fx-usd .fx-val { color: #e6edf3; font-size: 2rem; }
-    .fx-usd .fx-sub { margin-top: 2px; color: #9fb0c7; font-size: 0.82rem; }
+    .fx-usd .fx-sub { margin-top: 0; color: #9fb0c7; font-size: 0.82rem; }
     @media (max-width: 1100px) {
       .fx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .fx-usd { grid-column: 1 / -1; grid-row: auto; min-height: 140px; }
+      .fx-usd { grid-column: 1 / -1; grid-row: auto; min-height: 140px; height: auto; }
     }
     @media (max-width: 700px) {
       .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -68,9 +68,9 @@
     }
   </style>
 </head>
-<body data-updated="2026-12-10 14:02:28 MYT">
+<body data-updated="2026-12-10 14:10:30 MYT">
   <h1>BNM Exchange Rates Dashboard (Middle Rate — 2026-01-01 Onward)</h1>
-  <div class="meta">Updated: 2026-12-10 14:02:28 MYT | Latest: 12-10 | Start: 01-02</div>
+  <div class="meta">Updated: 2026-12-10 14:10:30 MYT | Latest: 12-10 | Start: 01-02</div>
 
   <div class="view-nav">
     <button type="button" class="view-btn active" data-view="summary" onclick="showView('summary')">Summary</button>
@@ -86,47 +86,47 @@
       <div class="fx-grid">
       <div class="fx-tile">
         <div class="fx-head">SGD</div>
-        <div class="fx-val up">31.29 <span class="fx-code">SGD</span></div>
+        <div class="fx-val up">31.29</div>
         <div class="fx-sub">+1.16% YTD</div>
       </div>
       <div class="fx-tile">
         <div class="fx-head">THB</div>
-        <div class="fx-val down">823.72 <span class="fx-code">THB</span></div>
+        <div class="fx-val down">823.72</div>
         <div class="fx-sub">-5.38% YTD</div>
       </div>
       <div class="fx-tile">
         <div class="fx-head">IDR</div>
-        <div class="fx-val flat">500,000.00 <span class="fx-code">IDR</span></div>
+        <div class="fx-val flat">500,000.00</div>
         <div class="fx-sub">+0.00% YTD</div>
       </div>
       <div class="fx-tile">
         <div class="fx-head">VND</div>
-        <div class="fx-val flat">500,000.00 <span class="fx-code">VND</span></div>
+        <div class="fx-val flat">500,000.00</div>
         <div class="fx-sub">+0.00% YTD</div>
       </div>
       <div class="fx-tile">
         <div class="fx-head">JPY</div>
-        <div class="fx-val down">3,906.25 <span class="fx-code">JPY</span></div>
+        <div class="fx-val down">3,906.25</div>
         <div class="fx-sub">-1.16% YTD</div>
       </div>
       <div class="fx-tile">
         <div class="fx-head">KRW</div>
-        <div class="fx-val up">32,258.06 <span class="fx-code">KRW</span></div>
+        <div class="fx-val up">32,258.06</div>
         <div class="fx-sub">+10.71% YTD</div>
       </div>
       <div class="fx-tile">
         <div class="fx-head">CNY</div>
-        <div class="fx-val up">161.71 <span class="fx-code">CNY</span></div>
+        <div class="fx-val up">161.71</div>
         <div class="fx-sub">+6.58% YTD</div>
       </div>
       <div class="fx-tile">
         <div class="fx-head">SAR</div>
-        <div class="fx-val up">90.97 <span class="fx-code">SAR</span></div>
+        <div class="fx-val up">90.97</div>
         <div class="fx-sub">+1.59% YTD</div>
       </div>
       <div class="fx-tile fx-usd">
         <div class="fx-head">USD</div>
-        <div class="fx-val">24.23 <span class="fx-code">USD</span></div>
+        <div class="fx-val">24.23</div>
         <div class="fx-sub">1 USD = 4.1275 MYR</div>
       </div>
       </div>
@@ -229,7 +229,7 @@
   </section>
 
   <section id="view-table" class="view-section hidden">
-    <div class="meta" id="metaInfo">Rows shown: 231 | Updated: 2026-12-10 14:02:28 MYT</div>
+    <div class="meta" id="metaInfo">Rows shown: 231 | Updated: 2026-12-10 14:10:30 MYT</div>
     <div class="table-wrap">
       <table class="bnm-table" id="bnmTable">
         <thead>
