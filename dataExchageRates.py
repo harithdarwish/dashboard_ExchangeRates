@@ -130,39 +130,9 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
         )
     summary_rows_html = "\n          ".join(summary_rows)
 
-    # --- conclusion / travel takeaway (dynamic, from live calculated values) ---
+    # --- travel takeaway (dynamic, from live calculated values) ---
     ranked = [(c, summaries[c]["pct"]) for c in currency_cols if summaries.get(c, {}).get("start") is not None]
-    ranked_up = sorted([x for x in ranked if x[1] > 0], key=lambda x: x[1], reverse=True)
-    ranked_down = sorted([x for x in ranked if x[1] < 0], key=lambda x: x[1])  # most negative first
-    ranked_flat = [x for x in ranked if x[1] == 0]
-
-    def fmt_list_html(items):
-        out = []
-        for c, p in items:
-            cls = "up" if p > 0 else ("down" if p < 0 else "")
-            sign = "+" if p >= 0 else ""
-            pct_html = f'<span class="{cls}">{sign}{p:.2f}%</span>' if cls else f"{sign}{p:.2f}%"
-            out.append(f"{escape(c)} ({pct_html})")
-        return ", ".join(out)
-
-    parts = []
-    if ranked_up:
-        parts.append(f"Costlier in MYR (up vs. start): {fmt_list_html(ranked_up)}.")
-    if ranked_down:
-        parts.append(f"Cheaper/softer in MYR (down vs. start): {fmt_list_html(ranked_down)}.")
-    if ranked_flat:
-        parts.append(f"Unchanged: {', '.join(escape(c) for c, _ in ranked_flat)}.")
-    if not parts:
-        parts.append("Not enough data to compute a 2026 trend.")
-    movers = sorted(ranked, key=lambda x: abs(x[1]), reverse=True)
-    if movers:
-        top = movers[0]
-        direction = "up" if top[1] > 0 else ("down" if top[1] < 0 else "flat")
-        cls = "up" if top[1] > 0 else ("down" if top[1] < 0 else "")
-        sign = "+" if top[1] >= 0 else ""
-        pct_html = f'<span class="{cls}">{sign}{top[1]:.2f}%</span>' if cls else f"{sign}{top[1]:.2f}%"
-        parts.append(f"Largest move so far: {escape(top[0])} ({pct_html}, {direction}).")
-    conclusion_html = " ".join(parts)
+    negatives = sorted([(c, p) for c, p in ranked if p < 0], key=lambda x: x[1])  # most negative first
 
     country_names = {
         "THB": "Thailand",
@@ -175,34 +145,18 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
         "SAR": "Saudi Arabia",
     }
 
-    def natural_list_html(items_html: list[str]) -> str:
-        if not items_html:
-            return ""
-        if len(items_html) == 1:
-            return items_html[0]
-        if len(items_html) == 2:
-            return f"{items_html[0]} and {items_html[1]}"
-        return ", ".join(items_html[:-1]) + f", and {items_html[-1]}"
-
-    negatives = [(c, p) for c, p in ranked if p < 0]  # already sorted most negative first
     if not negatives:
         takeaway_html = (
             "No tracked Asian currency is down versus its first available 2026 rate yet, "
             "so there’s no clear MYR-stretching discount based on year-to-date moves right now."
         )
     else:
-        dest_names_html = [f'<span class="down">{escape(country_names.get(c, c))}</span>' for c, _ in negatives]
-        places = natural_list_html(dest_names_html)
-        if len(dest_names_html) == 1:
-            takeaway_html = (
-                f"Check flights and hotels for {places} first—your Ringgit stretches further there in 2026, "
-                f"so it's a great place to price out before locking in a trip."
-            )
-        else:
-            takeaway_html = (
-                f"Check flights and hotels for {places} first—your Ringgit stretches further there in 2026, "
-                f"so they're great places to price out before locking in a trip."
-            )
+        countries = [f'<span class="down">{escape(country_names.get(c, c))}</span>' for c, _ in negatives]
+        places = ", ".join(countries)
+        takeaway_html = (
+            f"Check flights and hotels first in {places}. MYR gives us more value overall in 2026, "
+            f"so they're great places to price out today for a trip."
+        )
 
     # --- per-currency chart cards ---
     grid_cards_html = []
@@ -288,12 +242,16 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
   <div class="meta">Updated: {escape(generated_myt)} | Latest: {escape(latest_label)} | Start: {escape(start_label)}</div>
 
   <div class="view-nav">
-    <button type="button" class="view-btn {summary_active}" data-view="summary" onclick="showView('summary')">2026 Summary &amp; Conclusion</button>
+    <button type="button" class="view-btn {summary_active}" data-view="summary" onclick="showView('summary')">Summary</button>
     <button type="button" class="view-btn {chart_active}" data-view="chart" onclick="showView('chart')">Line Chart</button>
     <button type="button" class="view-btn {table_active}" data-view="table" onclick="showView('table')">Table View</button>
   </div>
 
   <section id="view-summary" class="view-section{summary_show}">
+    <div class="card">
+      <h2 class="section-title">2026 Travel Takeaway</h2>
+      <p class="conclusion">{takeaway_html}</p>
+    </div>
     <div class="card">
       <h2 class="section-title">2026 Summary (vs. first available 2026 rate)</h2>
       <div class="table-wrap">
@@ -307,26 +265,15 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
         </table>
       </div>
     </div>
-    <div class="card">
-      <h2 class="section-title">2026 Travel Takeaway</h2>
-      <p class="conclusion">{takeaway_html}</p>
-    </div>
-    <div class="card">
-      <h2 class="section-title">Conclusion</h2>
-      <p class="conclusion">{conclusion_html}</p>
-    </div>
   </section>
 
   <section id="view-chart" class="view-section{chart_show}">
     <div class="meta">Points: {len(labels)} (Click legend items to hide/show currencies)</div>
-    <div class="controls">
-      <button type="button" class="mode-btn active" id="btnIndexed" onclick="setMode('indexed')">Normalized Trend (Base = 100)</button>
-      <button type="button" class="mode-btn" id="btnRaw" onclick="setMode('raw')">Actual MYR Rate</button>
-    </div>
     <div class="card">
+      <h2 class="section-title">Combined Trend (Normalized, Base = 100)</h2>
       <div class="chart-box"><canvas id="ratesChart"></canvas></div>
     </div>
-    <h2 class="section-title">1 Graph Per Currency (2026)</h2>
+    <h2 class="section-title">1 Graph Per Currency (2026) — Actual MYR Rate</h2>
     <div class="grid">
     {grid_html}
     </div>
@@ -363,20 +310,23 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
       }});
     }}
 
-    function buildDatasets(mode) {{
-      const source = mode === "raw" ? rawSeries : indexedSeries;
-      return currencyCols.map((col, idx) => ({{
-        label: col, data: source[col],
-        borderColor: palette[idx % palette.length],
-        backgroundColor: palette[idx % palette.length],
-        borderWidth: 2, pointRadius: 1.5, pointHoverRadius: 5, tension: 0.2, fill: false
-      }}));
-    }}
-
     const ctx = document.getElementById("ratesChart").getContext("2d");
     const chart = new Chart(ctx, {{
       type: "line",
-      data: {{ labels, datasets: buildDatasets("indexed") }},
+      data: {{
+        labels,
+        datasets: currencyCols.map((col, idx) => ({{
+          label: col,
+          data: indexedSeries[col],
+          borderColor: palette[idx % palette.length],
+          backgroundColor: palette[idx % palette.length],
+          borderWidth: 2,
+          pointRadius: 1.5,
+          pointHoverRadius: 5,
+          tension: 0.2,
+          fill: false
+        }}))
+      }},
       options: {{
         responsive: true, maintainAspectRatio: false,
         interaction: {{ mode: "index", intersect: false }},
@@ -388,14 +338,13 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
       }}
     }});
 
-    const miniCharts = {{}};
     currencyCols.forEach((col, idx) => {{
       const c = document.getElementById("chart-" + col);
       if (!c) return;
       const color = palette[idx % palette.length];
-      miniCharts[col] = new Chart(c.getContext("2d"), {{
+      new Chart(c.getContext("2d"), {{
         type: "line",
-        data: {{ labels, datasets: [{{ label: col, data: indexedSeries[col], borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.2, fill: false }}] }},
+        data: {{ labels, datasets: [{{ label: col, data: rawSeries[col], borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.2, fill: false }}] }},
         options: {{
           responsive: true, maintainAspectRatio: false,
           interaction: {{ mode: "index", intersect: false }},
@@ -407,20 +356,6 @@ def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: s
         }}
       }});
     }});
-
-    function setMode(mode) {{
-      chart.data.datasets = buildDatasets(mode);
-      chart.update();
-      const source = mode === "raw" ? rawSeries : indexedSeries;
-      currencyCols.forEach((col) => {{
-        const mc = miniCharts[col];
-        if (!mc) return;
-        mc.data.datasets[0].data = source[col];
-        mc.update();
-      }});
-      document.getElementById("btnIndexed").classList.toggle("active", mode === "indexed");
-      document.getElementById("btnRaw").classList.toggle("active", mode === "raw");
-    }}
 
     // table month filter
     (function() {{
