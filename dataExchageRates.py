@@ -14,8 +14,9 @@ import pyarrow.parquet as pq
 import requests
 
 # --- STEP 2: DATA SOURCE / CANONICAL STORAGE ---
-# Official BNM Open Data direct dataset endpoint (parquet)
+# Official BNM Open Data direct dataset endpoint (parquet) + official data.gov.my JSON mirror fallback
 URL = "https://data.bnm.gov.my/dataset/exchangerates_daily_0900.parquet"
+FALLBACK_URL = "https://api.data.gov.my/data-catalogue?id=exchangerates_daily_0900"
 START_DATE = "2026-01-01"
 DATA_DIR = Path("Downloaded_dataset/dataset")
 DATA_PATH = DATA_DIR / "exchangerates_daily_0900.parquet"
@@ -23,6 +24,11 @@ REQUEST_HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "Accept": "application/octet-stream,application/vnd.apache.parquet,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
+}
+JSON_REQUEST_HEADERS = {
+    "User-Agent": REQUEST_HEADERS["User-Agent"],
+    "Accept": "application/json,text/plain,*/*",
+    "Accept-Language": REQUEST_HEADERS["Accept-Language"],
 }
 
 
@@ -87,34 +93,78 @@ def _download_to_temp(url: str, dest_dir: Path) -> Path:
         raise
 
 
-def fetch_or_load_dataset(url: str, data_path: Path) -> pd.DataFrame | None:
+def _download_json_to_temp(url: str, dest_dir: Path) -> Path:
+    print(f"Requesting URL: {url}")
+    resp = requests.get(url, headers=JSON_REQUEST_HEADERS, timeout=60)
+    content_type = resp.headers.get("content-type", "")
+    if resp.status_code != 200:
+        snippet = (resp.text or "")[:300]
+        raise RuntimeError(f"HTTP {resp.status_code} for URL {url}; body (first 300 chars): {snippet}")
+    content = resp.content
+    if _looks_like_html(content_type, content):
+        snippet = content[:300].decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTML/challenge response for URL {url} (content-type '{content_type}'): {snippet}")
+    try:
+        payload = resp.json()
+    except Exception as e:
+        snippet = content[:300].decode("utf-8", errors="replace")
+        raise RuntimeError(f"response is not valid JSON for URL {url}: {e}; body (first 300 chars): {snippet}") from e
+    records = payload
+    if isinstance(payload, dict):
+        records = payload.get("data", payload.get("results"))
+    if not isinstance(records, list) or not records:
+        snippet = content[:300].decode("utf-8", errors="replace")
+        raise RuntimeError(f"JSON response missing data rows for URL {url}; body (first 300 chars): {snippet}")
+    df = pd.DataFrame(records)
+
+    fd, tmp_name = tempfile.mkstemp(prefix=".exchangerates_", suffix=".parquet.tmp", dir=str(dest_dir))
+    tmp_path = Path(tmp_name)
+    try:
+        df.to_parquet(tmp_path, index=False)
+        _validate_parquet_file(tmp_path)
+        return tmp_path
+    except Exception:
+        try:
+            if tmp_path.exists():
+                tmp_path.unlink()
+        except Exception:
+            pass
+        raise
+
+
+def fetch_or_load_dataset(url: str, data_path: Path, fallback_url: str | None = None) -> pd.DataFrame | None:
     os.makedirs(str(data_path.parent), exist_ok=True)
     tmp_path = None
-    try:
-        tmp_path = _download_to_temp(url, data_path.parent)
-        os.replace(str(tmp_path), str(data_path))
-        print(f"Downloaded and atomically overwrote dataset: {data_path}")
-        df = _validate_parquet_file(data_path)
-        print(f"Connection Success! Dataset loaded from {data_path} ({len(df)} rows). Source URL: {url}")
-        return df
-    except Exception as e:
-        print(f"Remote fetch failed for URL {url}: {e}")
-        if tmp_path and tmp_path.exists():
-            try:
-                tmp_path.unlink()
-            except Exception:
-                pass
-        if data_path.exists():
-            print(f"Falling back to existing local dataset: {data_path}")
-            try:
-                df = _validate_parquet_file(data_path)
-                print(f"Fallback Success! Dataset loaded from {data_path} ({len(df)} rows).")
-                return df
-            except Exception as local_err:
-                print(f"Fallback failed: existing dataset is invalid/unreadable ({data_path}): {local_err}")
-                return None
-        print(f"No local fallback dataset found at {data_path}")
-        return None
+    sources = [(url, _download_to_temp, "parquet")]
+    if fallback_url:
+        sources.append((fallback_url, _download_json_to_temp, "json"))
+    for source_url, downloader, kind in sources:
+        try:
+            tmp_path = downloader(source_url, data_path.parent)
+            os.replace(str(tmp_path), str(data_path))
+            print(f"Downloaded and atomically overwrote dataset: {data_path} (source: {source_url}, format: {kind})")
+            df = _validate_parquet_file(data_path)
+            print(f"Connection Success! Dataset loaded from {data_path} ({len(df)} rows). Source URL: {source_url}")
+            return df
+        except Exception as e:
+            print(f"Remote fetch failed for URL {source_url}: {e}")
+            if tmp_path and tmp_path.exists():
+                try:
+                    tmp_path.unlink()
+                except Exception:
+                    pass
+            tmp_path = None
+    if data_path.exists():
+        print(f"Falling back to existing local dataset: {data_path}")
+        try:
+            df = _validate_parquet_file(data_path)
+            print(f"Fallback Success! Dataset loaded from {data_path} ({len(df)} rows).")
+            return df
+        except Exception as local_err:
+            print(f"Fallback failed: existing dataset is invalid/unreadable ({data_path}): {local_err}")
+            return None
+    print(f"No local fallback dataset found at {data_path}")
+    return None
 
 
 def build_dashboard_html(df_2026: pd.DataFrame, start_date: str, default_view: str = "summary", usd_series: pd.Series | None = None) -> str:
@@ -565,7 +615,7 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str, usd_series: pd.Seri
 
 
 # --- STEP 3: GET TO KNOW THE DATA (COLUMNS & LATEST ROW) ---
-temp_bnm_data = fetch_or_load_dataset(URL, DATA_PATH)
+temp_bnm_data = fetch_or_load_dataset(URL, DATA_PATH, FALLBACK_URL)
 
 if temp_bnm_data is not None:
     print("\n--- STEP 3: SCHEMA & SAMPLE ---")
@@ -580,8 +630,16 @@ if temp_bnm_data is not None:
     print(f"Total rows: {total_rows} | Total columns: {total_cols}")
 
     working_df = temp_bnm_data.copy()
+    # normalize schema (data.gov.my JSON uses lowercase column names)
+    working_df.columns = [str(c).strip() if str(c).lower() in {"date", "rate_type"} else str(c).strip().upper() for c in working_df.columns]
+    if "DATE" in working_df.columns:
+        working_df = working_df.rename(columns={"DATE": "date"})
+    if "RATE_TYPE" in working_df.columns:
+        working_df = working_df.rename(columns={"RATE_TYPE": "rate_type"})
     working_df["date"] = pd.to_datetime(working_df["date"], errors="raise")
-    working_df = working_df.sort_values(["date", "rate_type"]).reset_index(drop=True)
+    if "rate_type" in working_df.columns:
+        working_df["rate_type"] = working_df["rate_type"].astype(str).str.lower().str.strip()
+    working_df = working_df.sort_values([c for c in ["date", "rate_type"] if c in working_df.columns]).reset_index(drop=True)
 
     print(
         f"Date range: {working_df['date'].min().date()} to {working_df['date'].max().date()}"
