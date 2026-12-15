@@ -3,7 +3,7 @@ name: BNM Exchange Rates Pipeline
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: "5 2 * * *"
+    - cron: "5 2 * * *"   # 02:05 UTC = 10:05 AM MYT daily
 
 permissions:
   contents: read

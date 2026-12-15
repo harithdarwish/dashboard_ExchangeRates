@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import pprint
 import shutil
+import sys
 from zoneinfo import ZoneInfo
 import pandas as pd
 
@@ -550,3 +551,4 @@ if temp_bnm_data is not None:
     print("Wrote site/chart.html and chart.html")
 else:
     print("Error: Could not load BNM dataset.")
+    sys.exit(1)
