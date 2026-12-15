@@ -2,18 +2,23 @@ from datetime import datetime
 from html import escape
 import io
 import json
+import os
 from pathlib import Path
 import pprint
 import shutil
 import sys
+import tempfile
 from zoneinfo import ZoneInfo
 import pandas as pd
+import pyarrow.parquet as pq
 import requests
 
-# --- STEP 2: CHECK DATA CONNECTION ---
+# --- STEP 2: DATA SOURCE / CANONICAL STORAGE ---
 # Official BNM Open Data direct dataset endpoint (parquet)
 URL = "https://data.bnm.gov.my/dataset/exchangerates_daily_0900.parquet"
 START_DATE = "2026-01-01"
+DATA_DIR = Path("Downloaded_dataset/dataset")
+DATA_PATH = DATA_DIR / "exchangerates_daily_0900.parquet"
 REQUEST_HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "Accept": "application/octet-stream,application/vnd.apache.parquet,*/*;q=0.8",
@@ -21,24 +26,94 @@ REQUEST_HEADERS = {
 }
 
 
-def test_connection(url: str) -> pd.DataFrame | None:
+def _looks_like_html(content_type: str, content: bytes) -> bool:
+    ct = (content_type or "").lower()
+    head = content[:500].lstrip().lower()
+    return (
+        "html" in ct
+        or head.startswith(b"<!doctype html")
+        or head.startswith(b"<html")
+        or b"just a moment" in head
+    )
+
+
+def _validate_parquet_file(path: Path) -> pd.DataFrame:
+    size = path.stat().st_size
+    if size < 12:
+        raise ValueError(f"file too small to be parquet ({size} bytes)")
+    with path.open("rb") as f:
+        head = f.read(4)
+        f.seek(-4, os.SEEK_END)
+        tail = f.read(4)
+    if head != b"PAR1" or tail != b"PAR1":
+        raise ValueError(f"missing PAR1 magic bytes (head={head!r}, tail={tail!r})")
+    # Parse to ensure the file is readable parquet.
+    pf = pq.ParquetFile(path)
+    _ = pf.metadata
+    return pd.read_parquet(path)
+
+
+def _download_to_temp(url: str, dest_dir: Path) -> Path:
+    print(f"Requesting URL: {url}")
+    resp = requests.get(url, headers=REQUEST_HEADERS, timeout=60)
+    content_type = resp.headers.get("content-type", "")
+    if resp.status_code != 200:
+        snippet = (resp.text or "")[:300]
+        raise RuntimeError(f"HTTP {resp.status_code} for URL {url}; body (first 300 chars): {snippet}")
+    content = resp.content
+    if _looks_like_html(content_type, content):
+        snippet = content[:300].decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTML/challenge response for URL {url} (content-type '{content_type}'): {snippet}")
+    if len(content) < 12 or content[:4] != b"PAR1" or content[-4:] != b"PAR1":
+        snippet = content[:300].decode("utf-8", errors="replace")
+        raise RuntimeError(f"response is not a valid parquet file for URL {url} (content-type '{content_type}'): {snippet}")
+
+    fd, tmp_name = tempfile.mkstemp(prefix=".exchangerates_", suffix=".parquet.tmp", dir=str(dest_dir))
+    tmp_path = Path(tmp_name)
     try:
-        print(f"Requesting URL: {url}")
-        resp = requests.get(url, headers=REQUEST_HEADERS, timeout=60)
-        if not resp.ok:
-            print(f"Connection Failed: HTTP {resp.status_code} for URL {url}")
-            print(f"Response (first 300 chars): {resp.text[:300]}")
-            return None
-        content_type = resp.headers.get("content-type", "")
-        if "html" in content_type.lower() or resp.content[:4] != b"PAR1":
-            print(f"Connection Failed: expected parquet data but got content-type '{content_type}' for URL {url}")
-            print(f"Response (first 300 chars): {resp.text[:300]}")
-            return None
-        df = pd.read_parquet(io.BytesIO(resp.content))
-        print(f"Connection Success! Dataset loaded from {url} ({len(df)} rows).")
+        with os.fdopen(fd, "wb") as f:
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+        # Validate temp file before promoting it.
+        _validate_parquet_file(tmp_path)
+        return tmp_path
+    except Exception:
+        try:
+            if tmp_path.exists():
+                tmp_path.unlink()
+        except Exception:
+            pass
+        raise
+
+
+def fetch_or_load_dataset(url: str, data_path: Path) -> pd.DataFrame | None:
+    os.makedirs(str(data_path.parent), exist_ok=True)
+    tmp_path = None
+    try:
+        tmp_path = _download_to_temp(url, data_path.parent)
+        os.replace(str(tmp_path), str(data_path))
+        print(f"Downloaded and atomically overwrote dataset: {data_path}")
+        df = _validate_parquet_file(data_path)
+        print(f"Connection Success! Dataset loaded from {data_path} ({len(df)} rows). Source URL: {url}")
         return df
     except Exception as e:
-        print(f"Connection Failed for URL {url}: {e}")
+        print(f"Remote fetch failed for URL {url}: {e}")
+        if tmp_path and tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except Exception:
+                pass
+        if data_path.exists():
+            print(f"Falling back to existing local dataset: {data_path}")
+            try:
+                df = _validate_parquet_file(data_path)
+                print(f"Fallback Success! Dataset loaded from {data_path} ({len(df)} rows).")
+                return df
+            except Exception as local_err:
+                print(f"Fallback failed: existing dataset is invalid/unreadable ({data_path}): {local_err}")
+                return None
+        print(f"No local fallback dataset found at {data_path}")
         return None
 
 
@@ -490,7 +565,7 @@ def build_html_chart(df_2026: pd.DataFrame, start_date: str, usd_series: pd.Seri
 
 
 # --- STEP 3: GET TO KNOW THE DATA (COLUMNS & LATEST ROW) ---
-temp_bnm_data = test_connection(URL)
+temp_bnm_data = fetch_or_load_dataset(URL, DATA_PATH)
 
 if temp_bnm_data is not None:
     print("\n--- STEP 3: SCHEMA & SAMPLE ---")
