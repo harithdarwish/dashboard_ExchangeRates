@@ -1,5 +1,6 @@
 from datetime import datetime
 from html import escape
+import io
 import json
 from pathlib import Path
 import pprint
@@ -7,19 +8,37 @@ import shutil
 import sys
 from zoneinfo import ZoneInfo
 import pandas as pd
+import requests
 
 # --- STEP 2: CHECK DATA CONNECTION ---
+# Official BNM Open Data direct dataset endpoint (parquet)
 URL = "https://data.bnm.gov.my/dataset/exchangerates_daily_0900.parquet"
 START_DATE = "2026-01-01"
+REQUEST_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "application/octet-stream,application/vnd.apache.parquet,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 
 def test_connection(url: str) -> pd.DataFrame | None:
     try:
-        df = pd.read_parquet(url, storage_options={"User-Agent": "pandas"})
-        print("Connection Success! Dataset loaded.")
+        print(f"Requesting URL: {url}")
+        resp = requests.get(url, headers=REQUEST_HEADERS, timeout=60)
+        if not resp.ok:
+            print(f"Connection Failed: HTTP {resp.status_code} for URL {url}")
+            print(f"Response (first 300 chars): {resp.text[:300]}")
+            return None
+        content_type = resp.headers.get("content-type", "")
+        if "html" in content_type.lower() or resp.content[:4] != b"PAR1":
+            print(f"Connection Failed: expected parquet data but got content-type '{content_type}' for URL {url}")
+            print(f"Response (first 300 chars): {resp.text[:300]}")
+            return None
+        df = pd.read_parquet(io.BytesIO(resp.content))
+        print(f"Connection Success! Dataset loaded from {url} ({len(df)} rows).")
         return df
     except Exception as e:
-        print(f"Connection Failed: {e}")
+        print(f"Connection Failed for URL {url}: {e}")
         return None
 
 
